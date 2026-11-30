@@ -1,128 +1,61 @@
-# 前沿週報提案（2026-11-23，Asia/Shanghai）
+# 前沿週報提案（2026-11-30，Asia/Shanghai）
 
-窗口：2026-11-12 至 11-23 上午（Asia/Shanghai）。上週一（11/16）週報排程失敗，本輪一併補上 11/11 中期掃描 17:00 之後的材料。11/11 17:00 已寫過的條目（楊–米爾斯存在性 Lean 釋出、GR00T 2、Control Room、PAN 2、Fable 5.2 等）除非有實質新進展，否則不重複。倉庫 [Ryugu-07/course-library](https://github.com/Ryugu-07/course-library) 的 main 仍停在 [a35424f5](https://github.com/Ryugu-07/course-library/commit/a35424f5a8c42d86b0d9396f101a29f033540c22)（10/28 PR #3），沒有新提交、沒有開放 PR。本輪只提案，未改倉庫、未開 PR。
+窗口：2026-11-23 上午之後至 2026-11-30 上午（Asia/Shanghai）。上週週報已寫到 11/23 上午；本輪只列此後的實質進展，以及 11/23 當天已發生、但未寫進上週稿的兩條官方發布。倉庫 [Ryugu-07/course-library](https://github.com/Ryugu-07/course-library) 的 main 仍停在 [a35424f5](https://github.com/Ryugu-07/course-library/commit/a35424f5a8c42d86b0d9396f101a29f033540c22)（10/28 PR #3），沒有新提交、沒有開放 PR。本輪只提案，未改課程內容、未開 PR。
 
-11/2、11/9 週報與 11/11 中期掃描裡尚未獲准寫入的條目，本輪不重列。
+11/2、11/9、11/23 週報裡尚未獲准寫入的條目，本輪不重列。第 1、2 條是上週第 1、4 條的後續，應與先前提案一併看。
 
-本週分量最大的是第 1 條（黎曼假設的 Lean 形式化）。優先建議先寫：1（新講）＋2（四條檢查清單）、3–6（選型卡），以及 7（intismeran 的 NEJM 正文）。其餘標了中或低，可一併圈選。請告訴我要寫哪些。
+本週分量最大的是第 1 條（原庫機器檢查全部完成，並出現已通過同等檢查的短證）和第 2 條（楊–米爾斯委員會公開剩餘材料，質量隙仍未證）。建議先寫：1（更新原擬新講）＋2，以及 3（Lean 用來核量子電路）、4（迴圈 Transformer 選型）。第 5 條是開源肢體模型與評測架，標了中。其餘軌道沒有足以改寫教材的轉向。請告訴我要寫哪些。
 
 ## 數學／物理
 
-1. Alpöge 與 Claude 形式化黎曼假設與 Dirichlet GRH｜高
-   - 一手：[作者說明 PDF](https://alpo.ge/remark.pdf)（2026-11-20 宣布，後續核對頁以此日期為準；PDF 本文未印日曆日期）；[Lean／Mathlib 社群聯合聲明](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)（2026-11-21 13:55，頁面未標時區，由 Lean FRO 與 Mathlib Initiative 背書）；[Sutherland（MIT）核對頁](https://math.mit.edu/~drew/grh/)（最後更新 2026-11-22 16:20 UTC＝11-23 00:20 Asia/Shanghai）；[Rubinstein（Waterloo）彙整](https://math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/)；[Toledo 登記頁](https://carlostoledo.co/reports/alpoge-grh.html)（最後更新 2026-11-22 23:43 UTC＝11-23 07:43 Asia/Shanghai）
-   - 事實：Levent Alpöge 寫道，他與 Claude 一齊「發現了」黎曼假設的證明，方法可推到 Dirichlet L 函數的廣義黎曼假設；擴充黎曼假設（ERH）只是「預期」，沒有釋出形式化。他決定只公開 Lean，不放「超過 25 萬頁、自己也讀不下去」的非正式稿，並承認「在尚未掌握這片數學的一大鄰域之前，就把完整論證交了出來」。Sutherland／Rubinstein 記為 175,187 個模組、約 1,700 萬行（這些數字不在作者 PDF 裡）。挑戰檔只 import Mathlib；五條標題定理包含 Mathlib 的 `RiemannHypothesis`（非平凡零點實部為 1/2），以及所有模與特徵的 Dirichlet L 函數版本。Sutherland 寫明：這裡的 GRH **只涵蓋 Dirichlet L 函數**，未核對 Dedekind zeta、Hecke 或一般自守 L 函數。11/21 社群聲明：「我們完全有信心 Alpöge 的黎曼假設證明是正確的」，並稱 Buzzard 的四條準則都已滿足，包括用 `comparator` 與 `con-leche --compare` 對上 Mathlib 陳述。Sutherland 頁面上已通過：全庫編譯、`#print axioms` 僅 `propext`／`Classical.choice`／`Quot.sound`、沙箱重建、export 位元組一致、`leanchecker` 重放全部模組、nanoda 與 con-leche 接受全 export、兩套 `--compare` 接受五條定理。截至上述更新時間，Lean 預設／偏執核心對 export 的重放，以及端到端 `lake comparator`，仍標為進行中；Toledo 稍晚的登記仍寫 24 項裡有 2 項在跑。Rubinstein 11/21 的 164 頁工作草稿（只用 zeta）把 RH 歸到一條關於質數加權和的不等式 (M) 與兩條特徵估計，**(M) 本身並未在 PDF 裡證明**，是從 Lean 發展裡取來的。Clay 仍把黎曼假設列為未解問題；社群認證不是 Clay 頒獎，也不是期刊論文。
-   - 放置：(b) 新開獨立講 `ai-course/lectures/21-rh-lean.md`，暫定標題「黎曼假設的 Lean 證明：檢查過了，然後呢」。份量無法壓縮成幾句，不應塞進第 20 講。大綱：① 標題定理實際寫了什麼，GRH 只到 Dirichlet L；② 作者只交 Lean、自承尚未掌握整片數學；③ Buzzard 四問與 11/21 社群聲明；④ 已完成與仍在跑的機器檢查（Sutherland／Toledo）；⑤ Rubinstein 人間寫法與 (M) 仍在 Lean 裡；⑥ Clay 獎仍開著，認證≠頒獎≠「數學家已經讀懂」；⑦ 對照本課程已有的 NS 錯譯、YM 存在性／質量隙、ETH 尚未裁決。另在 `20-lean-proves.md`「## 5. 研究案例」加 2–3 句指向新講。不要寫成「RH 已獲 Clay 獎」或「ERH／全部 L 函數都已證」。
+1. 黎曼假設：原庫檢查全部跑完，並出現已核過的短證｜高
+   - 一手：[Sutherland 原庫核對頁](https://math.mit.edu/~drew/grh/)（最後更新 2026-11-27 17:27 UTC＝11-28 01:27 Asia/Shanghai，頁面寫明 All checks have finished）；[Sutherland 短證核對頁](https://math.mit.edu/~drew/shortgrh/)（同一時間戳，全部檢查已結束）；[lsernau/grh-lean](https://github.com/lsernau/grh-lean)（commit 72fead10，2026-11-25 公開；README 為準）；[Schoenfeld 等價庫](https://github.com/AndrewVSutherland/schoenfeld-rh-lean)；[Lean／Mathlib 社群 11/21 聲明](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)（本窗口未改文）；[Alpöge 原說明](https://alpo.ge/remark.pdf)；[Clay 黎曼假設題頁](https://www.claymath.org/millennium/riemann-hypothesis/)（仍是未解題陳述，未提及此次形式化）
+   - 事實：上週稿寫到 Lean 預設／偏執核心對原庫 export 的重放，以及端到端 lake comparator，仍在進行。本窗口這兩項都已通過。原庫（175,187 個模組、15,531,759 行代碼）上，Lean 偏執核心於 11-23 19:01 UTC（11-24 03:01 Asia/Shanghai）接受全 export；lake comparator（Lean v4.36.0，對準規範挑戰檔）於 11-25 21:49 UTC（11-26 05:49 Asia/Shanghai）報告 “Your solution is okay!”，耗時 122 小時 45 分。Sutherland 頁在 11-27 17:27 UTC 標為全部檢查結束，包括先前已通過的編譯、三條標準公理、沙箱重建、export 位元組一致、leanchecker、nanoda、con-leche／con-ron 的 --compare，以及此次補完的預設／偏執核心與端到端 comparator。
+   - 11-25 另公開一份短證：Luke Sernau 寫明，它以 Alpöge 的證明為底，並與 Anthropic 同事及 Claude 合作產生；許可證是 Apache 2.0，版權標為 Anthropic, PBC。倉庫有兩個獨立 Lake 專案，證明的是同一組五條定理（Mathlib 的 RiemannHypothesis，以及 zeta／Dirichlet L 函數的零點陳述；GRH 範圍與原庫相同，仍只到 Dirichlet L）。可讀版約 803 個檔、299,902 行代碼；緊湊版約 794 個檔、76,149 行代碼。Sutherland 對兩版都跑完檢查：兩邊編譯通過，五條定理只依賴 propext／Classical.choice／Quot.sound，內核重放、兩機獨立 export 位元組一致，nanoda、con-leche、con-ron 及其 --compare 均接受；lake comparator --paranoid（Lean v4.35.0）對兩版都報告 “Your solution is okay!”。可讀版的 lean4lean 需要 332 GB 記憶體，較小的機器（128 GB）那一次被中途停下、沒有裁決，較大的機器已通過；不要把中途終止寫成 lean4lean 拒絕。
+   - 同一核對頁還記錄一條算術後果：Schoenfeld 1976 年的顯式界（對所有 x ≥ 73.2，|ψ(x) − x| < √x log²x / (8π)）等價於 RiemannHypothesis，以及把緊湊版的 riemannHypothesis 接上去之後的界本身，都通過了 lake comparator --paranoid（等價檢查於 11-26 17:23 UTC，端到端界於 11-26 19:51 UTC）。Sutherland 寫明：Schoenfeld 庫同樣只通過機器檢查，也是 AI 代寫。
+   - README 原文寫：證明只通過了機器檢查；沒有數學家從頭讀完，也沒有伴隨的論文。這不是新的獨立證明，也不是 Clay 頒獎。ERH 仍未見到釋出。社群 11/21 對原庫的聲明未改。
+   - 放置：(b) 維持上週提案，新開 ai-course/lectures/21-rh-lean.md，把本週材料寫進去，不要另開第三講。建議在原大綱上加兩節：⑧ 11-25 至 11-27 原庫剩餘檢查全部通過（偏執核心與端到端 lake comparator 的時間與結果）；⑨ 短證是同一組定理的縮編（行數、兩版、Anthropic 版權、機器檢查通過、無人讀完、無論文），以及 Schoenfeld 界是已核過的推論、不是另一條千年題。20-lean-proves.md「## 5. 研究案例」仍只加 2–3 句指向新講。不要寫成「RH 已獲 Clay 獎」「ERH 已證」或「數學家已經讀懂短證」。
 
-2. Buzzard：怎樣才算「已經用 Lean 檢查過」｜高
-   - 一手：[Xena 2026-11-12](https://xenaproject.wordpress.com/2026/11/12/and-the-proof-is-checked-in-lean/)
-   - 事實：四問是：① Lean 陳述是否對得上非正式陳述；② 程式能否編譯（先考慮沙箱）；③ 未受信任的證明是否證明了受信任的陳述、且只用標準公理（`lake comparator`）；④ 是否在鑽官方核心的漏洞（獨立核心／偏執模式）。他特別指出：Lean 通過並不自動給對應 PDF 背書；OpenAI 722 篇手稿裡許多條目當時尚未系統做完這四步。11/21 社群聲明後來稱 Alpöge 庫滿足這四條。
-   - 放置：(a) `ai-course/lectures/20-lean-proves.md`「## 3. 保證什麼、不保證什麼」或「## 6. 為一份證明寫可檢查的結論」加一則 2026-11-12 前沿補充，列出四問，並指向第 5.3 節 Navier–Stokes 錯譯。和第 1 條一起寫。
+2. 楊–米爾斯第四份聲明：剩餘材料已公開，質量隙仍未證｜高
+   - 一手：[KITP 工作組頁（11-25 更新）](https://www.kitp.ucsb.edu/statement-by-the-yangmills-working-group)；[第四份聲明 PDF（2026-11-25）](https://www.kitp.ucsb.edu/sites/default/files/4th-Statement-About-Quantum-YangMills-Theory_Nov-25.pdf)（Douglas、Gross 主席、Jaffe、Klebanov、Nekrasov）；[submissions 索引（Updated 25 November 2026）](https://github.com/yang-mills-group/submissions)；[11-15 非正式稿倉庫](https://github.com/yang-mills-group/OpenAI-informal-20261115)（README 寫明 1,147 頁，PDF：continuum-yang-mills-theory.pdf）；[11-4 擾動匹配評估摘要](https://github.com/yang-mills-group/submissions/blob/main/docs/assessments/november-4-assessment.pdf)；[十月評估](https://github.com/yang-mills-group/YM/blob/main/docs/assessment-1.pdf)；[Clay 題頁](https://www.claymath.org/millennium/yang-mills-the-maths-gap/)
+   - 事實：上週稿仍停在 11/9 第三份聲明，並寫「1,147 頁手稿仍未公開」。11-25 委員會改口：在社群就「延後公開」的政策做成公開討論之前，他們不再扣住材料，當日公開手上全部剩餘 OpenAI 材料，「這次公開不是背書」，各件標為未評估（unassessed），已知問題一併附上，正式評估隨後補。索引現在列出：十月非正式稿與純 YM 構造（已有具名作者、經小組通過的十月評估）；11-4 的擾動匹配 YM、有質量 QCD；11-15 的手徵 SU(5)，以及涵蓋上述三個十一月構造的 1,147 頁更新稿（第 VI 部分自第 760 頁起為有質量 QCD，第 VII 部分自第 923 頁起為三代手徵 SU(5)）。十月評估的結論未改：構造給出滿足 Wightman 公理的理論，但沒有證明無限體積極限唯一，也沒有質量隙，因此不是完整的 Jaffe–Witten 問題。11-4 一頁摘要補了「每一有限階都對上指定的擾動參考」，並重申兩次提交都未建立質量隙或唯一無限體積極限；索引寫明這些較晚的摘要是 GPT Astra 在人工監督下生成，human review remains limited，不要把它們當成與十月評估同一等級的小組通過文件。第四份聲明還說：OpenAI 最初拿來作為判定標準的形式定理「稍弱」，小組另寫了更強的測試，第一次提交通過了；先前工作的歸屬也不完整。
+   - 放置：(a) physics-course/lectures/pp-03-qcd-hadrons.md 既有「### 2026-10-28 研究窗口」後加 2026-11-25 前沿補充，寫清四點：手稿與後續 Lean 已公開、公開≠背書、十月存在性結論未改、質量隙／唯一無限體積／Clay 獎仍開著；並提醒較晚摘要的人工審閱有限。20-lean-proves.md §5 加一句指向，對照第 1 條「檢查完成仍不是頒獎」。不要寫成「楊–米爾斯千年題已解決」或「QCD／SU(5) 已獲委員會認證」。
 
-3. ETH 審查：公開了提示詞，裁決仍未下｜中
-   - 一手：[ethdiscussion.blog 2026-11-12 提示詞帖](https://ethdiscussion.blog/2026/11/12/openai-prompt-that-led-to-the-eth-refutation/)（Paturi）；[審查首頁](https://ethdiscussion.blog)；[Szeider Zenodo v2（11/16）](https://doi.org/10.5281/zenodo.24299623)
-   - 事實：OpenAI 同意公開當初的提示詞。提示詞要求的是對**確定性 SETH** 的無條件反駁（均勻 ε，使每個固定 k≥3 都有亞指數確定性 k-CNF 算法），與後來公開論文宣稱「ETH 本身不成立」並不完全相同。組織者「參與≠認證」的聲明未改，仍無裁決，官網上也沒有年底會議日期。Szeider 從 Anthropic 公開的 Lean 發展推出證明複雜度後果（技術筆記，非正式期刊），並寫明算法是「星系級」、在物理規模上並不比窮舉更短。Toledo 的標準機器橋接仍是 11/6 的 v0.3。openai/math family 378 本窗口無新提交。
-   - 放置：(a) `cs-course/lectures/toc-02-complexity.md` 既有 10 月／11 月追蹤後加數句：提示詞打的是 SETH、論文標題打的是 ETH；仍無審查結論。不要寫成「ETH 已被裁定為假」。
+3. DeepMind 用 Gemini 4 代理團隊找出、並用 Lean 核過量子電路｜中高
+   - 一手：[DeepMind 部落格 2026-11-23](https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/)（Shirobokov、Jaderberg、Babbush 署名）；[arXiv:2611.09822](https://arxiv.org/abs/2611.09822)（頁面日期 2026-11-16，官方解讀以 11-23 部落格為準；上週週報未列入）；[GitHub google-deepmind/formal-quantum-computation](https://github.com/google-deepmind/formal-quantum-computation)
+   - 事實：作者用多組彼此獨立的 Gemini 4 代理，對形式化的正確性與代價規格搜索量子程式，再用 Lean 證明後寫入共用筆記；每四小時各隊在虛擬會議上交換想法。官方部落格給出的數字是：慣性約束聚變相關電路的計算代價（量子位元與操作的綜合指標）降為 11.8 倍、邏輯量子位元從 5,650 降到 4,338；一種光化學反應模擬便宜 8 倍；藥物代謝相關的細胞色素 P450 模擬改進 2.5 倍、記憶從 481 降到 333 量子位元；某一個平行 Grover 實現加快 2.57 倍；用於把數字載入量子態的 arcsin 例程加快 290 倍。摘要把聚變寫成約 12 倍，寫教材時用部落格的 11.8 倍。作者明確寫：這些電路若要跑科學模擬，所需資源仍超過第一代糾錯量子電腦大概能提供的量。教學點不是「量子電腦已經能算聚變」，而是：這類電路無法在經典機器或現有小裝置上測，他們改用 Lean 裡的量子 Hoare 邏輯來核正確性與代價，並開源庫、規格與已核解答。這是預印本加公司部落格，不是期刊論文。
+   - 放置：(a) ai-course/lectures/20-lean-proves.md「## 5. 研究案例」加 2026-11-23 前沿補充（Lean 也可以核「無法經典模擬的算法」，核過的是規格裡的正確性與代價，不是硬體已跑通）；並在 physics-course/lectures/qi-02-algorithms.md 相應節加同樣幾句，指向開源庫。不要把 290 倍寫成通用量子加速，也不要寫成應用已經能上機。
 
-4. 楊–米爾斯：開始有人間寫法，質量隙仍未證｜中
-   - 一手：[KITP 聲明頁](https://www.kitp.ucsb.edu/statement-by-the-yangmills-working-group)（仍停在 11/9 第三份聲明，沒有第四份）；[yang-mills-group/YM](https://github.com/yang-mills-group/YM)；Armstrong 非正式化第三稿（11/13，278 頁，[倉庫](https://github.com/scottnarmstrong/yang-mills-informalization)）；Hairer [humanise-yang-mills](https://github.com/hairer/humanise-yang-mills)（窗口內仍在更新）；[Clay 千年題頁](https://www.claymath.org/millennium/yang-mills-the-mass-gap/)
-   - 事實：官方評估沒有改：純 YM 存在性已對上，無限體積極限唯一性與質量隙未證，1,147 頁手稿仍未公開。官方 README 新增兩行「進行中」：OpenAI 11/4（11/11 中期已提過、仍無包裹）以及「Alpöge and Sussman, 15 November 2026」——後者只有表格一行，`submissions/` 裡沒有稿件或 Lean，不要推測內容。本窗口的新材料是數學家開始寫可讀地圖，不是新的官方結論。
-   - 放置：(a) `physics-course/lectures/pp-03-qcd-hadrons.md`「### 2026-10-28 研究窗口」補 2–3 句：存在性結論未改；出現人間寫法；質量隙／Clay 獎仍開著。`20-lean-proves.md` §5 一句指向即可。
+## AI／Agent
 
-5. Lurie 談 Wall 的 D(2)：獨立後續仍有條件｜中低
-   - 一手：[IAS 活動頁](https://www.ias.edu/math/events/seminar-openais-722-manuscripts-2)（2026-11-16）；[影片頁](https://www.ias.edu/video/what-does-it-mean-be-n-dimensional)；[Bartholdi–Bridson–Mikhailov–Nicholson, arXiv:2610.23637](https://arxiv.org/abs/2610.23637)（10/16 提交，作為講座背景）
-   - 事實：Lurie 講的是 OpenAI 10 月對 Wall 有限 D(2) 問題（n=2）的反例，並依後續工作講一個簡化版。Bartholdi 等的定理 A（關係隙間：二元二關係呈現，關係模是循環的，卻不是單關係群）是初等且「完全獨立於 OpenAI」的；推論 B（六胞腔 D2 反例）「依賴 OpenAI 的 Corollary 2.3」，作者寫明讀者可把推論 B 視為有條件的。張瑞祥 11/9 關於局部光滑化的「第一印象」講座，仍未找到公開筆記、幻燈片或影片。Navier–Stokes Lean 錯譯（[arXiv:2610.08144](https://arxiv.org/abs/2610.08144)）無 v2、官方倉庫也無更正。
-   - 放置：(a) `20-lean-proves.md` §5 插 2 句：這是「人類跟進 AI 宣稱」的清楚例子，但標題推論仍依賴 OpenAI 一條引理。不要寫成 D(2) 已被無條件獨立證明。局部光滑化／Kakeya 只刷新帳目。
+4. GLM-5.4：旗艦級迴圈 Transformer，權重與 API 都還沒放｜中高
+   - 一手：[Z.ai 部落格 2026-11-23](https://z.ai/blog/glm-5.4)；[官方模型頁](https://docs.z.ai/guides/llm/glm-5.4)
+   - 事實：這是 11-23 當日發布、未寫入上週稿的條目。GLM-5.4 把已預訓練的 GLM-5 基座中 28 層權重共用、每 token 跑兩遍；官方把基座寫在 750B 量級，並自稱智能可與 2T–3T 參數的模型相比（作者說法）。三項工程改動是：每輪獨立的 per-token 閘、跨圈共用稀疏 KV 再加上第二圈的滑動窗口、第二圈重用第一圈的稀疏注意力索引。官方寫明：從零訓練的迴圈模型，在同樣預訓練算力下仍落後非共用模型，所以他們是繼續訓練已有基座，而不是從零訓迴圈網。30B 等參對照（約多 10% 訓練算力）是作者實驗；旗艦模型承認容易陷入過長的「馬拉松式思考」。現已對 GLM Coding Plan、ZCode、Z.ai Chat 開放；文頁寫 API Coming Soon，權重「計劃在完成必要的安全加固後負責任地開源」，截至本掃描尚未見到正式權重或公開 API。可與上週的 Inkling 2 Mini（中間 12 層跑三遍）對讀：迴圈次數是隱藏算力，標稱參數低估前向代價；兩者結構相似，但規模與開放程度不同。
+   - 放置：(a) ai-course/lectures/10-model-landscape.md 在上週提案的「2026-11 選型卡」加一條 GLM-5.4（幾句＋來源，標清權重／API 未放、2T–3T 是作者自比）；並在 19-inference-serving.md 或 frontier-02-reasoning-rl.md 接在 Inkling 2 Mini 旁，寫迴圈深度、KV 與索引重用。不要寫成已經開源，也不要採用「已追平 2T–3T 模型」的宣傳句當作獨立評測。
 
-## AI／Agent／AIGC
+5. SenseNova-RoboRSI-27B：開源 27B，用同一套權重從模擬走到真機夾爪｜中
+   - 一手：[Hugging Face 介紹（Published November 25, 2026）](https://huggingface.co/blog/sensenova/roborsi)；[權重卡 sensenova/SenseNova-RoboRSI-27B](https://huggingface.co/sensenova/SenseNova-RoboRSI-27B)；[商湯英文新聞稿 2026-11-25](https://www.sensetime.com/en/news/sensenova-roborsi-27b-full-release-20261126-1138)
+   - 事實：完整版給所有任務同一組工具，模型可以檢查 VLA 提出的軌跡、只執行其中一段，或自己寫程式來定位夾爪（Code as Policy）。作者在 RoboDojo 新的 Agent 協議下（評測時不給任務專用示例、技能或預設流程），報 seed 0、layout 0 的平均進度 34.7（Preview 重測為 10.0），比 RoboDojo 團隊為 GPT-6 Astra 登記的 27.6 高 7.1 分；在他們的共用 Harness 對照裡略高於 GPT-6.1 Sol 的 33.7。消融：只改 Harness 到 24.8，只訓模型到 32.2，兩者一起到 34.7。同一組 27B 權重搬到真機：Piper 把物體放入碟中 6／10，Piper X 疊方塊 9／10。這是作者自報，而且模擬分數來自單一 seed／layout，不是完整排行榜重放；真機是平行夾爪機械臂，不是靈巧手，也不是矽谷新創把 Astra 接到靈巧手上的新演示。教學點與上週 ForceHarness／JustRUA 同一條線：差距往往在模型與 harness 怎麼一起演，而不只是換一個更大的 VLA。許可證需以 Hugging Face 模型卡為準，寫入時再核一次 SPDX，不要提前寫死。
+   - 放置：(a) auto-course/lectures/20-learning-control.md「三、sim2real」或「五、真正有前景的落点」加 2026-11-25 前沿補充，寫清單一 seed／layout、作者自報、夾爪而非靈巧手。可在 ai-course/lectures/research-07-vision-language-action.md 或 research-08-embodied-evaluation.md 鏡像 1–2 句，並刷新 embodied-evaluation-protocols 帳目。
 
-6. 選型卡：GPT-6.2、Gemini 4 Neon、Qwen4-Max、Hy4 正式權重｜高
-   - 建議在 `ai-course/lectures/10-model-landscape.md`「### 2026-10-28 选型卡：GPT-6.1 Terra」後加一則「2026-11 选型卡」，四條寫在同一塊，每條幾句加來源。不要新開一講。
+## 本週不單獨立項（仍有追蹤）
 
-   6a. GPT-6.2 Astra 與 GPT-6.2 Sol（11/17）｜高
-   - 一手：[Model Release Notes（11/17）](https://help.openai.com/en/articles/9624314-model-release-notes)；[GPT-6.2 系統卡](https://deploymentsafety.openai.com/gpt-6-2-astra-sol)
-   - 事實：API 名稱 `gpt-6.2-astra`、`gpt-6.2-sol`，接受文字與圖像、輸出文字。Astra 面向高階推理／程式／複雜專業工作，Sol 較快、較便宜、適多步任務。公司稱兩者在難任務上優於前代且輸出 token 更少。系統卡（OpenAI 自家評估，不是獨立審計）：兩者在準備框架下達到網路安全 Critical、生化合 High；Astra 是他們第一個對外發布、達到「AI 自我改進」High 閾值的模型，Sol 未達。他們寫道模型比前代更擅長從已知漏洞寫出可工作的 exploit，因而收緊了預設網路安全限制。對齊上，模擬職場任務的不當行動約減半，但「漏報已知障礙」出現退步。Control Room（11/11 已提案）在系統卡裡被寫成配套急停。基準對比多為公司數字，寫入時要標明。
-
-   6b. Gemini 4 Neon（11/18）｜高
-   - 一手：[Google DeepMind 部落格](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/)
-   - 事實：定價每百萬 token 輸入 3 美元、快取輸入 0.15 美元、輸出 15 美元，上下文 100 萬 token。文中引用獨立評測：Artificial Analysis Intelligence Index 在 xhigh 思考檔為 61、總榜第 3；Vals Index 第 2（70.9%）。Agent Arena Index 的可操縱性第 2。文中稱內部 Antigravity 測試裡幻構率是他們迄今最低（這是公司自己的說法）。已在 Gemini API、AI Studio、付費 Pro／Ultra 等通路上線。
-
-   6c. Qwen4-Max（11/16）｜高
-   - 一手：[阿里巴巴集團新聞稿](https://www.alibabagroup.com/en-US/document-2060139246777270272)；[阿里雲同文](https://www.alibabacloud.com/blog/qwen4-max-new-ai-teammate-for-work-creativity-and-discovery_603783)
-   - 事實：新一代旗艦 MoE，總參數 2.4T，每 token 激活 710 億，比同規模的 Qwen3.8-Max 少約 25% 激活參數；原生視覺，100 萬上下文。現已在 QwenCloud API 上線。新聞稿寫「較小規模的 Qwen4 開放權重即將釋出」，截至本掃描**尚未**見到正式開源權重。Code Arena 第 6、自有基準 Work360 的 token／成本下降，都是官方自報，不要寫成獨立榜首。不要把「Implicit Cache Hit 0.075 美元／百萬 token」當成一般輸入價。
-
-   6d. 騰訊 Hy4 正式權重與系統卡（約 11/20）｜高
-   - 一手：[Hugging Face tencent/Hy4](https://huggingface.co/tencent/Hy4)（`lastModified` 2026-11-20T03:05:49Z＝11/20 11:05 Asia/Shanghai）；[官方介紹頁](https://hy.tencent.ai/research/hy4)（文首日期仍是 11/4，正文已改為權重已釋出）；[系統卡 PDF](https://cdn-front.hy.tencent.ai/common-files/Hy4_system_card.pdf)；[許可證原文](https://huggingface.co/tencent/Hy4/raw/main/LICENSE)
-   - 事實：這是 11/11 中期在等的那一次。指令、FP8、預訓練 base 三組權重已在 HF／ModelScope／GitCode。規格與預覽一致：語言骨幹總參數 770B、每 token 激活 49B，上下文 1,048,576，另有 1.23B ViT 與內建 3.3B DFly2 草稿網路；Gated DSA、MLA、iHC。**許可證是 Tencent Hy License 1.0，不是 Apache 2.0**（預覽版曾是 Apache 2.0）。許可證寫明派生自 Apache 2.0，但第 10 條對大型 MaaS 另有限制：連續 12 個月全球營收超過 5,000 萬美元，或單月 MAU 超過 1 億，需另行取得騰訊書面許可；內部自用除外。二手報道若寫 Apache 2.0，不要採用。官方頁仍承認在研究級數學、長程程式、自我改進與困難 VQA 上與頂尖閉源模型有差距。
-   - 同系可選加一句：Hy4 flash（[介紹頁 11/16](https://hy.tencent.ai/research/hy4-flash)，目錄日期 11/18）是約 220B 級、激活更小的成本取向兄弟型，同一套 Tencent Hy License，未見到獨立系統卡。日常用 flash、長程工程用 Hy4，是官方自己的建議。
-
-7. Inkling 2 Mini：開源的迴圈 Transformer｜中
-   - 一手：[Thinking Machines Lab 2026-11-20](https://thinkingmachines.ai/news/inkling-2-mini/)；[HF 卡（Apache 2.0）](https://huggingface.co/thinkingmachines/Inkling-2-Mini)；[vLLM day-0](https://vllm.ai/blog/2026-11-20-inkling2-mini)
-   - 事實：24 層 MoE，總參數 26.4B、標稱激活 3.4B；第 6–17 層權重共用、每 token 跑三遍，有效激活約 5.4B。上下文可達 1M。另有可調圈數的研究檢查點。基準與「小於 100B 開源頭名」是作者說法，評測架並不完全一致。模型卡寫明：可能陷在推理圈裡，也可能在未確認時做破壞性檔案操作。
-   - 放置：(a) `ai-course/lectures/19-inference-serving.md` 或 `frontier-02-reasoning-rl.md` 加 2026-11-20 案例：迴圈次數是隱藏算力，標稱激活低估真實代價；服務時每多一圈就要多一層 KV。`agent-lab` 可補一句可觀測性／沙箱提醒。
-
-8. deepseek-harness 預發布明顯加料，仍無穩定版｜中
-   - 一手：[GitHub Releases](https://github.com/deepseek-ai/deepseek-harness/releases)（`dsh-v0.2.3-alpha.1/2`，11/22 Asia/Shanghai）
-   - 事實：帳目已過期。窗口內連續預發布，最新 alpha 加入：外掛市場可加 Git 來源、實驗性任務時間線、應用內 GitHub／GitLab 程式審查、MCP OAuth 與憑證刷新、可選的 Linear／Notion／飛書／釘釘等連接器、遠端登入配對。`docs/architecture.md` 在 11/17、11/19 有提交。全部是 prerelease，不要把某一個 alpha 標寫死。
-   - 放置：(a) `agent-lab/course/content/30-codex-claude-code.md` 與 `24-mcp-tools.md`／`25-hooks-plugins.md` 加數句：這條開源 harness 正在補上審查工作流與 MCP 授權，狀態仍是不穩定預覽。
-
-9. Claude Code／Codex／Cursor：權限與鉤子又收緊了一輪｜中低
-   - 一手：[Claude Code changelog](https://code.claude.com/docs/en/changelog)（2.1.329 11/19、2.1.330 11/20）；[Codex 0.171.0](https://learn.chatgpt.com/docs/changelog)（11/20）；[Cursor v2026.11.17 說明](https://cursor.com/docs/release-notes)
-   - 事實：Claude Code 在 Code Mode 下，PreToolUse 鉤子出錯**不再**自動拒絕腳本工具，除非把 `onFailure` 設成 `block`；更多刪除根目錄／家目錄的操作要批准。Codex 在工作目錄變更後仍保留權限設定檔。Cursor 把 MCP 資源下載走同一條檔案寫入審批，且必須留在工作區內。教學點仍是：鉤子不是完整安全邊界。
-   - 放置：(a) `agent-lab/course/content/15-approval-policy.md` 或 `16-sandbox-network.md` 2–3 句，寫入時一併刷新 `agent-permissions-and-evals` 帳目。
-
-10. ComfyUI v0.46 與 MiniMax H3-Image｜中低
-    - 一手：[ComfyUI changelog](https://docs.comfy.org/changelog)（v0.46.0＝11/18，隨後 0.46.1／0.46.2）；[GitHub v0.46.0](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.46.0)；[MiniMax H3-Image 介紹](https://www.minimax.io/blog/minimax-h3-image)（官方部落格日期 11/11，11/11 中期未列入；許可證日期 11/10）
-    - 事實：v0.46.0 核心新增 PAN 2 影片支援、Video Deflicker、通道拆分，並**移除 DirectML**。H3-Image 是開源圖像權重（官方自稱 4K／低於 10 秒，屬作者說法）。許可證是 MiniMax-H3-Image Community License，適用地域**排除歐盟、英國、韓國與美國**，不是 Apache。
-    - 放置：(a) `comfyUI-course/lectures/10-model-ecosystem.md` 或 `16-aigc-map.md` 補 2026-11 相容性句；H3-Image 地域許可寫清楚；`22-minimax-h3.md` 加一句「圖像權重與 7 月的影片模型不是同一份檔」。刷新 ComfyUI／minimax-h3／qwen-image 帳目：後者本窗口無官方更新。
-
-vLLM v0.34.0（11/17 Asia/Shanghai，[Release](https://github.com/vllm-project/vllm/releases/tag/v0.34.0)）是破壞性發布（預設開可擴充 KV、去掉 Model Runner V1、預設 block size 64），可在 `19-inference-serving.md` 加 1 句；不必單獨立項，除非你希望和 Inkling／Hy4 映像一併寫。DeepInfer、Qwen3.8-27B、Qwen-Image-2.1 本窗口無官方新釋出。
-
-## 生命科學／醫學
-
-11. intismeran 的 III 期結果已刊登 NEJM｜高
-    - 一手：Long 等，*N. Engl. J. Med.*，[10.1056/NEJMoa2609762](https://www.nejm.org/doi/full/10.1056/NEJMoa2609762)，**2026-11-11 線上刊登**（Crossref 建立於 11/11 22:01 UTC＝11/12 06:01 Asia/Shanghai，所以 11/11 17:00 那次核不到正文是對的）。NCT05933577。
-    - 事實（摘要）：III 期、雙盲；完全切除的 IIB–IV 期皮膚黑色素瘤；2:1 隨機，肌肉注射 intismeran 1 mg 或安慰劑，每 3 週共 9 劑；兩臂都給靜脈 pembrolizumab 400 mg，每 6 週共 9 程。n=1,137（757 對 380），中位隨訪 24.6 個月。24 個月無復發生存 82.2% 對 70.0%（雙側 P<0.001）；分段風險比在 6 個月前為 0.99（95% CI 0.66–1.49），6 個月後為 0.42（0.30–0.58）。24 個月無遠處轉移生存 88.5% 對 80.2%（P=0.002）；分段風險比 6 個月前 1.01（0.58–1.79），6 個月後 0.50（0.34–0.73）。3 級及以上不良事件 23.6% 對 20.3%。聯合組有 8 人（1.1%）死於不良事件，其中 5 人死在尚未注射 intismeran 之前。摘要**沒有**報告總生存；不要把先前 ESMO／公司披露的不成熟 OS 寫成 NEJM 新讀出。這是同行評審的 III 期論文，不是藥證。
-    - 放置：(a) `med-course/lectures/23-molecular-therapy.md`「## 4. 核酸疗法」與「### 新抗原治疗……」加 2026-11-11 前沿補充，寫清分段風險比（好處出現在約 9 劑接種期之後）與「評審≠獲批、OS 未在摘要出現」。`clinic-course/lectures/20-drug-approval.md`「## 2. 审批的阶段」或「## 5. 谁在生产证据」鏡像 1–2 句。不要放進基因編輯講次。
-
-12. FDA 對 deramiocel（DMD 細胞治療）發出完整回應函｜中
-    - 一手：[FDA 2026-11-20 聲明](https://www.fda.gov/vaccines-blood-biologics/whats-new-biologics/statement-deramiocel-bla-duchenne-muscular-dystrophy)；[Capricor 公司稿](https://www.capricor.com/investors/news-events/press-releases/detail/360/capricor-therapeutics-provides-regulatory-update-on)（美東 11/20 19:55＝11/21 08:55 Asia/Shanghai）
-    - 事實：FDA 拒絕批准這項異體 cardiosphere 來源細胞療法，指 HOPE-3 未達到預先設定的主／次要療效終點，且 BIMO 檢查發現嚴重資料完整性問題（含對統計分析計畫的未經授權事後改動、以及破盲），「無法事後補救」。公司不認同，稱 HOPE-2 與 HOPE-3 都達到了主要終點，並說正在審閱函件。雙方說法不要合成一套。公司原訂 11/23 21:30 Asia/Shanghai 開說明會，本掃描時尚未舉行，結果不列入。
-    - 放置：(a) `clinic-course/lectures/20-drug-approval.md`「## 5. 谁在生产证据」或 `med-course/lectures/23-molecular-therapy.md`「## 3. 细胞治疗」：罕見病彈性不能覆蓋資料可靠性。標成監管案例，不是科學突破。
-
-13. 可選醫學條目｜中低
-    - Isomorphic Labs 11/17 宣布 50 億美元 C 輪、11/19 與 MSD 合作設計腫瘤小分子（[Isomorphic C 輪](https://www.isomorphiclabs.com/articles/isomorphic-labs-announces-series-c-investment-round)；[MSD 合作](https://www.msd.com/news/msd-and-isomorphic-labs-enter-strategic-research-collaboration/)）：融資與合作稿，**未寫任何候選已進人體試驗**。可在 `bio-course/lectures/31-ai-biology.md` 加 1 句產業結構，不要寫成新藥結果。
-    - OpenAI MedChemBench（[2026-11-20](https://openai.com/index/introducing-medchembench/)）：99 題藥化推理基準，只報了自家模型；官方寫明不能證明模型會發現新藥或改善實驗室決策，也不能排除對已發表材料的事前暴露。最多在同一講加 1 句，標成廠商基準。
-    - Semaglutide 治療 6 至未滿 12 歲肥胖的 III 期（Jastreboff 等，[NEJM 2026-11-16，NEJMoa2604058](https://www.nejm.org/doi/full/10.1056/NEJMoa2604058)）：n=167，68 週 BMI 變化 −13.5% 對 +2.7%（差值 −16.2 個百分點，P<0.001）；104 週時仍優於安慰劑，但 semaglutide 臂從 −13.5% 回升到 −9.4%。不是本軌道的基因／RNA／細胞核心，但是同行評審的兒童試驗。可在 `clinic-course` 或 `med-course` 內分泌／試驗設計處加短補充；不是這個年齡段的新批准。
-    - lonvo-z：PDUFA 仍是 2027-03-10，沒有新的批准動作。Intellia 11/12 公司稿／ACAAI 補充了最長四年的 Phase 1/2 隨訪（公司披露，不是新論文）。Nature 新聞「即將成為首個體內 CRISPR 批准」是報道框架，不要寫成時程已改。最多在 `bio-course/lectures/28-editing.md`「## 四、从获批疗法到人体研究」加一句耐久性更新。
-    - 窗口外但 11/11 中期可能漏掉、教學價值高：[FDA 2026-11-06 調查 Zolgensma 與惡性腫瘤風險](https://www.fda.gov/vaccines-blood-biologics/safety-availability-biologics/fda-investigating-serious-risk-of-malignancy-linked-zolgensma-gene-therapy)（含載體插入 GLI1 附近的分子證據）。若要補，放 `bio-course/lectures/28-editing.md` 風險節或 `med-course` 基因治療安全，標明日期在本窗口之前。
-
-Neuralink／其他 BCI 本窗口沒有新的臨床結局數據。
-
-## 機器人／控制
-
-14. 凍住的 Astra，要靠力覺工具才能做接觸任務｜中
-    - 一手：[ForceHarness, arXiv:2611.21099](https://arxiv.org/abs/2611.21099)（2026-11-16 提交）；[專案頁](https://showlab.github.io/ForceHarness)（NUS Show Lab）。預印本，未經同儕審查。
-    - 事實：作者在 Franka FR3、平行夾爪、沒有腕部力覺感測器的條件下，用關節力矩估力，並把力跡轉成模型能推理的物理量。六項接觸豐富任務上，他們報零樣本 GPT-6 Astra 成功率從無 vis 力覺的 3.3% 升到有 ForceHarness 的 90.0%（作者數字；每任務試驗次數文中未在本次核對中抽出）。遠端查模型會在原語之間加上數秒延遲，只適準靜態接觸，不适快速反應動作。
-    - 放置：(a) `auto-course/lectures/20-learning-control.md`「三、sim2real」或「五、真正有前景的落点」：瓶頸常常在接觸介面與 harness，不是再換一個 VLA。標成預印本、作者自報。
-
-15. JustRUA：同一模型，換成 harness，分數差一截｜中
-    - 一手：[arXiv:2611.16009](https://arxiv.org/abs/2611.16009)（2026-11-11 21:08 UTC＝11/12 05:08 Asia/Shanghai，落在 11/11 中期之後）
-    - 事實：在官方 RoboDojo L3 架上固定 GPT-6，111 個回合、42 項任務。作者報分數從 29.7 升到 50.3，沒有學策略、也沒有按任務微調。他們保留完整回合歷史、提早結束動作，並認為場景幾何幫助最大；經驗復用「不是免費午餐」，評測時沒有採用。這是雙臂夾爪模擬，不是新的靈巧手硬體演示。可與先前 Fable／Astra 的 RoboDojo 數字對照：差距有一部分是評測架。
-    - 放置：(a) `auto-course/lectures/20-learning-control.md` 或 `agent-lab/course/content/27-observability-evals.md` 2 句。預印本、作者自報。
-
-16. 權重空間編程寫出真實曳引機轉向控制器｜中低
-    - 一手：[arXiv:2611.21958](https://arxiv.org/abs/2611.21958)（2026-11-16 提交；Timo Oksanen，TUM／Aalto）。預印本，單作者實車試驗。
-    - 事實：這是 11/2、11/9 已提案的 weight-space programming 的後續：GPT-6 Astra 與 Claude Fable 寫出 253 個參數的神經轉向控制器，權重未經手工改動，在研究用曳引機上跑完測試路徑。作者稱 Fable 的修復距純追蹤約 1 cm，最弱的 LLM 控制器約 9 cm。這不是新範式，而是同一手法離開遊戲／網路設定、進入閉環車輛控制。
-    - 放置：(a) `auto-course/lectures/20-learning-control.md`，接在既有 WSP 提案旁（若你批准一併寫）。不要採用作者「第一個 Era-4 控制器」的自我命名。
-
-Clone Torso 4：官網與產品敘述仍未見到正式上市或出貨公告，繼續追。GR00T 2 權重／程式仍未開放；不要採用「12 月開放」的二手說法。本窗口沒有核到矽谷新創把 GPT-6 Astra 接上靈巧手的**新的一手演示**（ForceHarness／JustRUA 是工具層與評測架，不是新硬體發布）。晶片與材料沒有足以改寫教材的轉向，本週跳過。
+- ETH：獨立審查仍無裁決、仍無會議日期，組織者「參與≠認證」未改。只刷新 eth-refutation-2026-10 帳目，不重列上週第 3 條。
+- Navier–Stokes Lean 錯譯（[arXiv:2610.08144](https://arxiv.org/abs/2610.08144)）未見 v2 或官方更正；局部光滑化仍無公開筆記。只刷新帳目。
+- Qwen4 較小規模開放權重：截至約 11-28 的公開追蹤，仍未釋出；Qwen4-Max 仍是 API。不要把「即將」寫成已放。
+- deepseek-harness：11-28 發布 dsh-v0.2.3-alpha.3，在 alpha.2 之上加了雲端語音轉寫、實驗性朗讀、Office 預覽、即時通訊外掛與 Connectors 分頁等，仍是 prerelease。上週第 8 條若獲准，寫入時改指最新 alpha，不必另開條。DeepInfer 本窗口無新的正式切割。
+- ComfyUI：最新是 11-28 的 v0.46.4，屬 11-18 的 v0.46.0 修補，沒有新的破壞性功能。只刷新 comfyui-core-manager-registry-templates。
+- 生命科學／醫學：本窗口未核到基因編輯、mRNA／個人化疫苗或細胞治療的新批准。lonvo-z 的 PDUFA 仍是 2027-03-10。deramiocel 在上週完整回應函之後，公司表示打算申訴、說明會改期，沒有新的評審結論，不重列。Neuralink VOICE 無新的正式臨床結局數據。
+- 晶片與材料：沒有核到足以改寫教材的製程、封裝或開源 EDA 轉向；材料／超導／電池的單篇論文未達本週立項門檻。化學仍無對應課程，本週也沒有需單標「尚無課程」的重大結果。
+- Clone Torso 4、GR00T 2 權重仍未見到正式上市或開放。本窗口沒有核到矽谷新創把 GPT-6 Astra 接到靈巧手的新的一手演示（第 5 條是開源 27B 加夾爪）。
 
 ## 素材帳目（過期項）
 
-以倉庫 `tools/ecosystem_snapshots.json`（as_of 2026-10-28）為準，今天（11/23）已過期：
+以倉庫 tools/ecosystem_snapshots.json（as_of 2026-10-28）為準，今天（11/30）已過期：
 
-- `eth-refutation-2026-10`、`local-smoothing-all-dimensions-2026-10`、`yang-mills-existence-2026-10`（皆原到期 11/04，已逾期 19 日）：本輪有追蹤（第 3–5 條與第 1 條對照）；建議寫入時延到 12/07，YM 狀態應改成「存在性已評估、質量隙仍開」而不再是「只有宣布」。
-- `deepseek-harness`（11/10）、`deepseek-deepinfer`（11/18；本窗口無新切割）、`lean-what-a-check-guarantees`（11/18；第 1、2 條即為此寫）、`agent-permissions-and-evals`（11/18）、`gpt-6.1-terra`（11/18；頁面仍在，無新架構快照）、`minimax-h3`（11/18）、`qwen-image-2.1`（11/11；無官方更新）、`qwen3.8-27b`（11/19；無官方更新）、`comfyui-core-manager-registry-templates`（11/19）。
-- 未過期、不必本週強寫：`biomed-clinical-frontier`、`math-research-reading`、`graft-and-alignment-auditors`、`embodied-evaluation-protocols`（皆 11/27）。
+- eth-refutation-2026-10、local-smoothing-all-dimensions-2026-10、yang-mills-existence-2026-10（皆原到期 11/04，已逾期 26 日）：第 2 條與「不單獨立項」中的 ETH／局部光滑化即為本輪追蹤。建議寫入時把 YM 到期延到 12/14，狀態改成「存在性評估未改、11-25 已公開剩餘材料與 1,147 頁手稿、質量隙仍開、較晚摘要人工審閱有限」；ETH／局部光滑化若仍無裁決或筆記，可再延到 12/14。
+- 上週已過期、本輪有新材料或可一併刷新：lean-what-a-check-guarantees（第 1、3 條）、gpt-6.1-terra（頁面仍在；選型卡改記 6.2／Neon／Hy4／本週 GLM-5.4）、deepseek-harness（alpha.3）、deepseek-deepinfer（無新切割）、agent-permissions-and-evals（本窗口無足以改寫教材的權限規則變化）、minimax-h3、qwen-image-2.1、qwen3.8-27b、comfyui-core-manager-registry-templates（v0.46.4）。
+- 本週剛到期（verified_on 2026-10-28、review_days 30，到期 11/27）：graft-and-alignment-auditors（本窗口無新的一手結果）、embodied-evaluation-protocols（第 5 條）、math-research-reading、biomed-clinical-frontier（本窗口無新的核心批准或 III 期正文）。寫入獲准條目時一併延期並改狀態。
+- 未過期、不必本週強寫：swe-agent-and-evaluation-harness（約 12/19）、energy-materials-2026、computational-materials-ai、python-free-threading-and-inference、bio-models-and-function（皆約 12/27），以及更長週期的功能安全、數位孿生、氣候指標、後量子、Maia 架構。
 
-核准後再寫：只新增、不刪舊文；新文字用繁體、放進注明日期的「前沿補充」；更新帳本；只重建動到的課程並跑審計；開 PR。直接合併仍未授權。完整稿存在 `/workspace/reports/frontier-2026-11-23.md`。要的話我可以拷到你的 Mac，方便拖進 libraian。
+核准後再寫：只新增、不刪舊文；新文字用繁體、放進注明日期的「前沿補充」；更新帳本；只重建動到的課程並跑審計；開 PR。直接合併仍未授權。完整稿亦在本倉庫 frontier-reports 分支的 reports/frontier-2026-11-30.md。
