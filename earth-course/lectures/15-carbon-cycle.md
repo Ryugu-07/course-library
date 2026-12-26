@@ -119,6 +119,21 @@ $$
 
 本页不把单个模型的吸收量写成实时观测。需要引用变化中的指标时，应写明指标年、基准期、不确定度和核验日期；课程资料入口优先使用 [IPCC AR6 WGI 第 5 章](https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-5/)、[NOAA Carbon Cycle](https://www.noaa.gov/education/resource-collections/climate/carbon-cycle) 和 [NOAA Global Monitoring Laboratory](https://gml.noaa.gov/)。
 
+### 2026 年读数 · 水龙头关小，水位为什么仍会升高
+
+[全球碳计划年度预测](https://globalcarbonbudget.org/fossil-co2-emissions-decrease-in-2026/)估计全年化石来源 CO₂ 排放约 **382 亿吨**，较上年下降 **0.4%**。用 382 除以 0.996，得到约 383.5 亿吨的上年量级。由于两个输入都已四舍五入，这个反算不能替代原始数据表。
+
+把全年排放和吸收都换成同一种质量单位。取一个教学用的两年账本，正值表示从大气移走的吸收量。
+
+| 年份 | 化石排放 | 土地利用净排放 | 陆地与海洋净吸收 | 大气净增 |
+|---|---:|---:|---:|---:|
+| 甲 | 100 | 10 | 60 | 50 |
+| 乙 | 99 | 10 | 54 | 55 |
+
+乙年的化石排放减少，吸收却减得更多。只要净增仍为正，大气存量就继续上升。真实碳预算还会列出收支不平衡与不确定性。表中数字与上段的年度预测分开使用。
+
+**日期也影响读法。** [WMO 的 COP31 更新](https://public.wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31)给出 2026 年 1 至 9 月全球平均地表温度较 1850–1900 年高约 1.47 ℃。这是一段时间的温度距平。全年排放预测、年内温度观测和多年平均升温各有时间窗，无法彼此替换。
+
 ## 4. 速查结论
 
 1. 守恒式先于“碳汇”标签：储量变化等于净通量。

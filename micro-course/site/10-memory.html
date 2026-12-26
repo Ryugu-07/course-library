@@ -45,7 +45,7 @@ try {
 <div class="nav-part"><div class="nav-part-title">收官</div><ul><li><a href="21-closing.html">收官 · 约束下的设计</a></li></ul></div>
   <div class="sidebar-foot">
     <button id="theme-toggle">☀ / ☾</button>
-    <div class="build-time">构建于 2026-08-27 03:32</div>
+    <div class="build-time">构建于 2026-12-27 03:56</div>
   </div>
 </nav>
 <main id="content">
@@ -65,9 +65,12 @@ try {
 <li><a href="#_2">一、存储层次：一个被物理逼出来的结构</a></li>
 <li><a href="#sram">二、SRAM：快，但不再变小</a></li>
 <li><a href="#dram">三、DRAM：一个电容和它的漏电</a></li>
-<li><a href="#nand">四、NAND 闪存：用可靠性换密度</a></li>
-<li><a href="#_3">五、存储墙</a></li>
-<li><a href="#_4">六、要点</a></li>
+<li><a href="#nand">四、NAND 闪存：用可靠性换密度</a><ul>
+<li><a href="#_3">电荷存进阵列，写入电压从哪里来</a></li>
+</ul>
+</li>
+<li><a href="#_4">五、存储墙</a></li>
+<li><a href="#_5">六、要点</a></li>
 </ul>
 </div>
 </details>
@@ -238,7 +241,11 @@ E[T]=hT_{\mathrm{SRAM}}+(1-h)T_{\mathrm{DRAM}},
 </ul>
 <p><strong>3D NAND 是一次范式转移</strong>：平面缩放走到尽头后，改为<strong>垂直堆叠</strong>（现已达数百层），用一次刻蚀打通所有层。<strong>"不再缩小，而是堆高"——这个思路后来蔓延到了整个行业</strong>（3D 集成、Chiplet，第十五页）。<strong>NAND 是第一个成功转向三维的大宗半导体产品</strong>，具有示范意义。</p>
 <p><strong>纠错是必需品而非可选项</strong>：现代 NAND 的原始误码率高到无法直接使用，必须依赖强大的 ECC（LDPC 等）。<strong>存储系统的可靠性是"用编码换来的"</strong>（🔗 cs 站/数学站信息论）。</p>
-<h2 id="_3">五、存储墙<a class="headerlink" href="#_3" title="Permanent link"></a></h2>
+<h3 id="_3">电荷存进阵列，写入电压从哪里来<a class="headerlink" href="#_3" title="Permanent link"></a></h3>
+<p>把一条写入路径从外向内画出来。控制逻辑选地址，外围电路产生并切换所需电压，字线驱动把它送到选定区域，单元的阈值电压变化才留下信息。阵列向上堆叠，外围电路仍要兼顾面积、耐压与驱动能力。</p>
+<p><a href="https://www.imec-int.com/en/press/imec-demonstrates-advanced-high-voltage-devices-3d-nand-flash-periphery-meet-rising-data">imec 在 2026 年 12 月 16 日介绍的 3D NAND 外围高压 FinFET</a>报告关断态击穿电压超过 30 V，并讨论单位占地驱动电流与体偏压影响。这里的 30 V 属于器件测试边界。</p>
+<p><strong>检查一句产品推断</strong>　“因此整盘在 30 V 下写入，寿命也会更长。”前半句混淆关断耐压与实际工作电压，后半句还缺阵列耐久度、误码分布和控制器策略。单个器件的展示不足以给出整盘寿命或量产良率。</p>
+<h2 id="_4">五、存储墙<a class="headerlink" href="#_4" title="Permanent link"></a></h2>
 <p><strong>处理器性能的增长长期快于存储带宽与延迟的改善</strong>，两者差距持续扩大——这就是<strong>存储墙（memory wall）</strong>。</p>
 <p><strong>今天的具体表现</strong>：</p>
 <ul>
@@ -253,7 +260,7 @@ E[T]=hT_{\mathrm{SRAM}}+(1-h)T_{\mathrm{DRAM}},
 <li><strong>更聪明</strong>：数据流架构、算子融合、近存计算；</li>
 <li><strong>更激进</strong>：<strong>存内计算</strong>——直接在存储阵列里做运算，彻底避免搬运（第十六页）。</li>
 </ul>
-<h2 id="_4">六、要点<a class="headerlink" href="#_4" title="Permanent link"></a></h2>
+<h2 id="_5">六、要点<a class="headerlink" href="#_5" title="Permanent link"></a></h2>
 <ul>
 <li><strong>存储层次是被物理逼出来的</strong>，不是设计偏好；</li>
 <li><strong>SRAM 面积缩放放缓</strong>，成为先进节点成本与 <span class="arithmatex">\(V_{min}\)</span> 的关键制约；</li>

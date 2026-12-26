@@ -57,9 +57,9 @@ def shell(title, description, body, page='home'):
 <link rel="stylesheet" href="assets/reading.css"><script defer src="assets/reading.js"></script></head>
 <body class="{page}"><a class="skip" href="#main">跳到正文</a>
 <header class="masthead"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">文</span><span>世界现代文学<small>READING ACROSS LANGUAGES</small></span></a>
-<nav aria-label="主导航"><a href="index.html#readings">六篇细读</a><a href="index.html#approach">阅读方法</a><a href="../../humanities/">文史与社会 ↗</a></nav><span class="edition">2026 年 10 月版</span></header>
+<nav aria-label="主导航"><a href="index.html#readings">{len(SLUGS)} 篇细读</a><a href="index.html#approach">阅读方法</a><a href="../../humanities/">文史与社会 ↗</a></nav><span class="edition">2026 年 12 月版</span></header>
 {body}
-<footer class="site-footer"><a href="index.html">世界现代文学 · 原文细读</a><span>2026 年 10 月 · 六篇细读</span><a href="#main">回到正文 ↑</a></footer></body></html>'''
+<footer class="site-footer"><a href="index.html">世界现代文学 · 原文细读</a><span>2026 年 12 月 · {len(SLUGS)} 篇细读</span><a href="#main">回到正文 ↑</a></footer></body></html>'''
 
 
 def marked_original(data):
@@ -130,9 +130,9 @@ def lesson_page(data, lessons):
             pager.append(f'<a href="{other["slug"]}.html"><small>{label} / {e(other["language"])}</small>{e(other["title"])}</a>')
         else:
             pager.append('<a href="index.html#readings"><small>回到书架</small>选择另一篇细读</a>')
-    content = f'''<main id="main" class="article-page"><a class="breadcrumb" href="index.html#readings">← 六篇原文细读</a>
+    content = f'''<main id="main" class="article-page"><a class="breadcrumb" href="index.html#readings">← {len(SLUGS)} 篇原文细读</a>
 <header class="article-header"><p class="eyebrow">{data['number']:02d} / {e(data['skill'])} · {e(data['language'])}</p><h1>{e(data['title'])}</h1><p class="dek">{e(data['subtitle'])}</p><div class="article-meta"><span>{e(data['author'])} · {e(data['work'])}</span><span>{e(data['year'])} · {e(data['region'])}</span><span>约 {e(data['minutes'])} 分钟</span></div></header>
-<div class="article-layout"><aside class="sidebar"><details class="contents"><summary>本篇路径</summary>{md.toc}<a href="#close-reading">原文与词句旁注</a><a href="#editions">底本与核读范围</a></details><div class="reading-tools enhanced" hidden><span>正文字号</span><div><button type="button" id="font-smaller" aria-label="缩小正文字号">A−</button><button type="button" id="font-larger" aria-label="放大正文字号">A＋</button></div><p id="reading-feedback" role="status"></p></div><nav class="shelf-nav" aria-label="六篇细读"><p class="eyebrow">继续阅读</p>{sidebar}</nav></aside>
+<div class="article-layout"><aside class="sidebar"><details class="contents"><summary>本篇路径</summary>{md.toc}<a href="#close-reading">原文与词句旁注</a><a href="#editions">底本与核读范围</a></details><div class="reading-tools enhanced" hidden><span>正文字号</span><div><button type="button" id="font-smaller" aria-label="缩小正文字号">A−</button><button type="button" id="font-larger" aria-label="放大正文字号">A＋</button></div><p id="reading-feedback" role="status"></p></div><nav class="shelf-nav" aria-label="{len(SLUGS)} 篇细读"><p class="eyebrow">继续阅读</p>{sidebar}</nav></aside>
 <div class="article-column"><div class="reading-question"><span>带着这个问题读</span><p>{e(data['question'])}</p></div><article class="prose">{body}</article>{source_list(data)}<nav class="article-pager" aria-label="上下篇">{''.join(pager)}</nav></div></div></main>'''
     write(SITE / f'{data["slug"]}.html', shell(data['title'], data['subtitle'], content, 'lesson'))
 
@@ -145,12 +145,12 @@ def home(lessons):
     languages = [('de', 'Deutsch'), ('es', 'Español'), ('da', 'Dansk–norsk'), ('ja', '日本語'), ('bn', 'বাংলা'), ('en', 'English')]
     language_strip = ''.join(f'<span lang="{lang}">{label}</span>' for lang, label in languages)
     content = f'''<main id="main" class="collection"><section class="hero"><div class="hero-copy"><p class="eyebrow">世界现代文学 / 原文细读</p><h1>越过语言，<br>走进一句话。</h1><p class="lead">用中文读懂作品。<br>也看见原文里，尚未被译出的可能。</p><p class="hero-intro">从一个词、一种声音、一次停顿开始。<br>沿着作者的语言选择，读进人物与时代。</p><a class="primary-link" href="#readings">选择一篇细读 <span>↓</span></a></div>
-<div class="folio" aria-label="卡夫卡原文选段"><div class="folio-top"><span>一扇阅读的窗口</span><span>01 / 06</span></div><p class="folio-original" lang="de">{e(data['original']['text'])}</p><div class="folio-rule"></div><p class="folio-question">是怎样的生物，<br>还是怎样被人看待？</p><a href="01-kafka.html#close-reading">从 <span lang="de">Ungeziefer</span> 开始 ↗</a><span class="folio-credit">Franz Kafka · <span lang="de">Die Verwandlung</span> · 1915</span></div></section>
+<div class="folio" aria-label="卡夫卡原文选段"><div class="folio-top"><span>一扇阅读的窗口</span><span>01 / {len(SLUGS):02d}</span></div><p class="folio-original" lang="de">{e(data['original']['text'])}</p><div class="folio-rule"></div><p class="folio-question">是怎样的生物，<br>还是怎样被人看待？</p><a href="01-kafka.html#close-reading">从 <span lang="de">Ungeziefer</span> 开始 ↗</a><span class="folio-credit">Franz Kafka · <span lang="de">Die Verwandlung</span> · 1915</span></div></section>
 <div class="language-strip" aria-label="本批原文语言">{language_strip}</div>
-<section id="readings" class="readings"><div class="section-heading"><div><p class="eyebrow">六篇完整细读</p><h2>每一种声音，都有自己的来路。</h2></div><p>欧洲、加勒比、东亚、南亚与南非。<br>六个入口，尝试六种读法。</p></div><div class="books">{''.join(cards)}</div><p class="scope-note">本批选取 19 世纪末至 20 世纪初的作品，检验小说、诗歌、戏剧和文学性非虚构的讲解方式。它是世界现代文学课程的起点，尚未覆盖全部地区、语言与当代写作。</p></section>
+<section id="readings" class="readings"><div class="section-heading"><div><p class="eyebrow">{len(SLUGS)} 篇完整细读</p><h2>每一种声音，都有自己的来路。</h2></div><p>欧洲、加勒比、东亚、南亚与南非。<br>从不同语言的原文出发，练习不同的读法。</p></div><div class="books">{''.join(cards)}</div><p class="scope-note">本批选取 19 世纪末至 20 世纪前期的作品，检验小说、诗歌、戏剧和文学性非虚构的讲解方式。它是世界现代文学课程的起点，尚未覆盖全部地区、语言与当代写作。</p></section>
 <section id="approach" class="approach"><div><p class="eyebrow">怎样读</p><h2>不必先学会外语，<br>也能更接近原文。</h2><p>先进入场景，再观察语言。每一次比较，最终都回到作品。</p></div><ol><li><span>01</span><div><h3>先看见发生了什么</h3><p>讲清人物、场景和必要背景，再给出原文与可展开的中文释义。</p></div></li><li><span>02</span><div><h3>留意作者怎样说</h3><p>点开关键措辞，观察称谓、语序、声音和省略如何改变阅读。</p></div></li><li><span>03</span><div><h3>比较取舍，形成判断</h3><p>用本课自拟的中文对照措辞试读，带着证据回答一个仍可争论的问题。</p></div></li></ol></section>
 <section class="edition-note"><h2>原作也有版本。</h2><p>每篇注明所用底本与实际核读范围。作者自译、后人翻译和本课教学释义分别标明。文学解释从具体语言出发，并保留有根据的不同读法。</p><a href="05-tagore.html">看泰戈尔怎样重新写出另一种语言的诗 ↗</a></section></main>'''
-    write(SITE / 'index.html', shell('越过语言，走进一句话', '六篇世界现代文学课程：从德语、西班牙语、丹麦—挪威书面语、日语、孟加拉语与英语原作进入文学。', content))
+    write(SITE / 'index.html', shell('越过语言，走进一句话', f'{len(SLUGS)} 篇世界现代文学课程：从德语、西班牙语、丹麦—挪威书面语、日语、孟加拉语、英语与葡萄牙语原作进入文学。', content))
 
 
 def main():

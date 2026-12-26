@@ -57,6 +57,7 @@ COURSE = [
         ("complex-01-analytic.md", "复变 I · 解析函数与 C–R 方程"),
         ("complex-02-integration.md", "复变 II · Cauchy 定理与积分公式"),
         ("complex-03-residues.md", "复变 III · 级数与留数定理"),
+        ("complex-04-primes.md", "复变 IV · 从素数到 ζ 零点"),
         ("real-01-measure.md", "实变 I · Lebesgue 测度"),
         ("real-02-lebesgue-integral.md", "实变 II · 积分与收敛定理"),
         ("real-03-lp-spaces.md", "实变 III · Lp 空间"),

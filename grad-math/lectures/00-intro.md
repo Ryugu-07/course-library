@@ -47,26 +47,31 @@
 
 ## 研究前沿：从定理工具进入活跃问题
 
-下面三讲是彼此可独立选择的专题课。每讲先完成一个可算的入门模型，再明确进入正式理论还需要哪些对象与技术；不把有限演示当成大定理的证明。文献核查日期为 **2026-09-08**，论文的首发、修订与发表状态在各页分别列出。
+下面四讲可以独立选读。先完成一个可算的入门模型，再辨认通往一般理论还缺哪些步骤。各页分别注明文献日期、修订与核读范围。
 
 | 专题课 | 已有课程的起点 | 本讲要跨过的门槛 | 完成后的自测 |
 |---|---|---|---|
 | [Schrödinger 桥与路径空间](frontier-01-schrodinger-bridge.html) | [最优传输与对偶](ot-01-monge-kantorovich.html)、[Girsanov](sc-04-girsanov.html) | 从端点耦合走到整个随机过程上的相对熵 | 为什么参考过程改变，最可能的桥也会改变？ |
 | [奇异 SPDE 与重整化](frontier-02-singular-spde.html) | [分布与弱导数](pde2-01-distributions.html)、[Itô 积分](sc-02-ito-integral.html) | 普通乘法为何失效，需怎样定义修正后的对象 | 为什么减去发散均值仍不足以证明收敛？ |
 | [几何 Langlands](frontier-03-geometric-langlands.html) | [覆盖空间](at-02-covering.html)、[群论](alg2-01-groups-advanced.html) | 从有限群 Fourier 类比进入局部系统、层与范畴 | 2024 证明系列解决的是哪个精确版本？ |
+| [从尖点到奇点消解](frontier-04-resolution.html) | [切空间](bridge-11-tangent-spaces.html)、[仿射粘合](bridge-13-affine-gluing.html) | 从两张坐标图走到适当双有理态射 | 严格变换已光滑，为什么还要看例外除子？ |
 
-几何 Langlands 的完整证明需要代数几何、D-模、导出范畴等需要逐步学习的先修；本讲提供可核查的概念桥梁与论文入口，不宣称一讲即可掌握证明。三讲都将经典理论、近期结果、尚待解决的问题分开标注。
+几何 Langlands 的完整证明需要代数几何、D-模、导出范畴等需要逐步学习的先修；本讲提供可核查的概念桥梁与论文入口，不宣称一讲即可掌握证明。各讲都将经典理论、近期结果、尚待解决的问题分开标注。
 
 相关路线：[物理前沿](../../physics-course/site/index.html#研究前沿课程) · [AI 前沿](../../ai-course/site/index.html#研究前沿课程)。
 
 
 <h2 id="research-curriculum">连续研究课程：从基础工具到研究问题</h2>
 
-每条线按四讲顺序推进：先建立可算对象，再检验模型条件，最后进入研究文献。讲次之间有关联；与前面的专题课可以交叉阅读。
+数论五讲从有限域点数走到消失阶，微观到宏观四讲从粒子运动走向连续方程。按箭头次序推进，也可与前面的专题课交叉阅读。
 
 **现代数论入口**
 
-[有限域上的椭圆曲线](nt-01-elliptic-counting.html) → [椭圆曲线群与有理点](nt-02-elliptic-group.html) → [模形式与 q 展开](nt-03-modular-forms.html) → [Frobenius 与 Galois 表示](nt-04-frobenius-galois.html)。
+[有限域上的椭圆曲线](nt-01-elliptic-counting.html) → [椭圆曲线群与有理点](nt-02-elliptic-group.html) → [模形式与 q 展开](nt-03-modular-forms.html) → [Frobenius 与 Galois 表示](nt-04-frobenius-galois.html) → [BSD 与消失阶](nt-05-bsd.html)。
+
+**从局部走向整体的另一条路线**
+
+[切空间](bridge-11-tangent-spaces.html) → [仿射粘合](bridge-13-affine-gluing.html) → [从尖点到奇点消解](frontier-04-resolution.html)。先算一条曲线，再读正特征与混合特征问题的范围。
 
 **微观到宏观**
 

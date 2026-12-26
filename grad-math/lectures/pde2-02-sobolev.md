@@ -597,3 +597,18 @@ $$
 **自检与解析：** 对每个 $\varepsilon>0$ 都有上面的下界，能否直接令 $\varepsilon=0$ 得到统一正体积？不能，常数可依赖 $\varepsilon$，也未保证它在 $\varepsilon\downarrow0$ 时有正下界；“对每个正损失成立”和“零损失成立”是不同量词。
 
 **原始来源与核读范围：** [10 月 26 日公告](https://openai.com/index/building-scientific-understanding-with-academic-communities/)；[10 月 25 日原稿](https://github.com/openai/math/blob/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf)第 1–5 页和 §9.3（第 30–31 页）；范围说明 079、Comparator 的目标、配置及实际 solution 入口。没有逐项验算 §2–7 的辅助方程、能量和边界估计，也没有重放 Lean 工程。本节的短推导是在所述最大估计成立的条件下解释其后果，不构成对整篇新证明的认证。
+
+### 追踪阅读 · 从一根细管到所有尺度（2026 年 12 月）
+
+[Yale 12 月 9 日的 Cohen 报告提要](https://calendar.math.yale.edu/event/openais-proof-local-smoothing-conjecture)把重点放到挂谷极大估计。读图时把下列箭头分别读成待证明的蕴含，每次都说清楚输出是什么。
+
+| 这一步的对象 | 还要得到什么 | 不能省略的条件 |
+|---|---|---|
+| 波方程的一族频率局部化解 | 时空平均下的正则性增益 | 频率和时间区间的归一化 |
+| 承载不同方向波包的细管 | 对一整族方向取极大值后的积分控制 | 方向分离与尺度损失 |
+| 集合的等半径邻域 | 排除维数亏损 | 常数对半径的依赖 |
+| 任意小球覆盖 | Hausdorff 维数结论 | 对不同半径分组并重新合计 |
+
+**反向检验**　一个集合的邻域体积如果按 $1/\log(1/\delta)$ 衰减，体积会趋于零，但 $\log\log(1/\delta)/\log(1/\delta)$ 也趋于零，因此这种假想曲线看不出正的幂次亏损。它解释了为什么“满维”与“零体积”相容。它没有构造挂谷集，也没有完成上表的第二步。
+
+另一篇[预印本摘要](https://arxiv.org/abs/2611.41538)在讨论受限构形的不同证明时引用了全维结果。引用范围和报告提要可用于追踪理解进度，完整论证仍应回到[研究稿](https://github.com/openai/math/tree/main/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026)。

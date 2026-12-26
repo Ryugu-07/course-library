@@ -125,6 +125,14 @@ $$
 
 **原始来源与核读范围：** [OpenAI 10 月 26 日公告](https://openai.com/index/building-scientific-understanding-with-academic-communities/)；[OpenAI 原稿](https://github.com/openai/math/blob/7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf)第 1–4 页，重点 Theorem 1.1、假设关系及归约限制；[Anthropic 原稿与说明](https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5/eth)第 1–4 页及附录 E 开头，另核 README 与 Solution 入口。两方仓库都把带有 `sorry` 的独立目标陈述和实际证明模块分开，不能据目标模板中的占位符直接断言实际证明未完成。本课没有重放完整 Lean 工程，也未逐步验算两份算法；形式化语句是否忠实表达通常的计算模型仍需核对。这里的 ETH 与物理课的“本征态热化假说”不是同一缩写所指。
 
+### 读研究消息时，把问题名称展开
+
+[ETH 社区复核记录](https://ethdiscussion.blog/2026/10/30/lean-replications/)收录了第三方本地编译的报告。对一条“已验证”的说法，先分别写出运行了哪个版本、检查了哪个形式化命题、谁核对了它和文字陈述的对应关系。前一项有进展时，另两项仍要单独给证据。
+
+11 月出现的另一组标题使用 **VP 和 VNP**。[11 月 23 日稿的版本说明](https://github.com/openai/math/blob/main/preprints/VP-and-VNP-are-different-November-23-2026/README.md)已指向次日涵盖它的一组稿件。这些符号讲的是多项式族的代数复杂性。在熟悉的 P 和 NP 问题里，输入是编码的实例，输出是接受或拒绝。两组名称看起来相近，陈述中的对象、允许的运算和规模参数都需要重读。
+
+**改标题练习**　把“有第三方运行了 ETH 材料，P 与 NP 的关系已经确定”改成一条有来源的消息。可以写“社区整理了 ETH 相关形式化材料的第三方编译反馈”。删去后半句，因为编译反馈没有提供那个命题的证明。
+
 ## 5. 练习与要点
 
 **例 1（验证 vs 求解的直觉）** 数独：填好的盘验证只需 $O(n^2)$，但求解一般盘是 NPC——**"改卷比考试容易"就是 $P\overset?=NP$ 的日常版**。把这个直觉刻进去，很多问题的难度你能秒判。

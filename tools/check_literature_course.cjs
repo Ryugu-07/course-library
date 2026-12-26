@@ -8,7 +8,8 @@ const root = path.resolve(__dirname, '..');
 const site = path.join(root, 'literature-course');
 const base = process.env.LITERATURE_URL || 'http://127.0.0.1:8765/literature-course/site/';
 const output = process.env.LITERATURE_QA_DIR;
-const slugs = ['01-kafka','02-marti','03-ibsen','04-akutagawa','05-tagore','06-plaatje'];
+const slugs = JSON.parse(fs.readFileSync(path.join(site,'content','catalog.json'),'utf8')).lessons
+  .filter(lesson => lesson.status === 'ready').map(lesson => lesson.slug);
 const lessons = slugs.map(slug => JSON.parse(fs.readFileSync(path.join(site,'content',slug+'.json'),'utf8')));
 const pages = ['index.html', ...slugs.map(slug=>slug+'.html')];
 (async()=>{

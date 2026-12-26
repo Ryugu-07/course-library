@@ -51,6 +51,12 @@ $$
 
 从 [Comfy-Org 权重目录](https://huggingface.co/Comfy-Org/Qwen-Image-2.1/tree/main)取文件；已有 BF16 模型可在对应 loader 中选择。`w4a8` 是另一个编码器选项，不能把不同量化名称当成相同后端要求。若沿用第 06 讲的外置模型目录，先检查模型路径映射，再按分类放置；不要另建一套互相覆盖的目录。
 
+### 旧模板还原出来，为什么成图仍然不同
+
+将第 07 讲的元数据检查用在同一个透明图工作流上。第一步比较图中节点的类型和连接。第二步核对加载的文件到底属于基础版、Turbo 还是其他变体。第三步再区分透明通道丢失和生成结果不理想，先查原始输出的通道，再查导出和转发是否把背景合成进去了。保留原文件和可重开的 JSON，单独记下权重与运行版本。
+
+2026 年 12 月复查的[基础模型卡](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/README.md)仍列 Qwen Research License。代码仓库的许可标签与权重条款分别读取。这里没有重跑本地推理，原先的硬件限制和模板日期继续保留。
+
 ### 3.1 直接导入官方模板
 
 - [文生图 UI JSON（固定版本下载）](https://raw.githubusercontent.com/Comfy-Org/workflow_templates/371a7b7171bbd11e9cc92ef615ba5ad223d7e5b4/templates/image_qwen_image_2_1_t2i.json)

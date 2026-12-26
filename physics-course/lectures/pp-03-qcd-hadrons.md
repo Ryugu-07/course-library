@@ -234,6 +234,14 @@ $$
 
 **核读范围：** 上述 10 月 26 日公告的物理部分与材料发布安排，及 Jaffe–Witten [正式问题说明 §4–5](https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf)（第 6–7 页）。未读到本次存在性证明正文，也未执行其 Lean 检查。课程保留已有渐近自由、色单态和格点模型训练；这些基础可帮助读懂新结果所需的极限与适用条件。
 
+### 读图 · 真空、质量隙和一个实验超额
+
+[Clay 的问题说明](https://www.claymath.org/millennium/yang-mills-the-maths-gap/)要求在规定条件下构造理论并证明正质量隙。想象一列激发能量为 1、1/2、1/3、……，每个都大于零，却不存在统一的正下界。这个小例子说明，哪怕已经辨认出若干有质量的态，也仍需控制整个谱。截至 2026 年 12 月 27 日，这里保留[存在性公告](https://openai.com/index/building-scientific-understanding-with-academic-communities/)的范围，未核到完整原题通过验收的材料。
+
+再看一条独立的实验线索。瞬子涉及欧氏场构形和不同拓扑扇区。实验在碰撞末态寻找模型预言的特征。打开 [ATLAS 图 2](https://atlas.cern/updates/briefing/catching-the-vacuum-in-the-act-with-the-atlas-experiment/)，先遮住信号曲线，沿横轴看末态越接近球形时，数据点与普通碰撞背景相差多少。普通低能相互作用也可能留下很多粒子，背景形状因此直接影响解释。
+
+ATLAS 报告相对仅含背景的模型有 **3.5 个标准差**的超额。[CERN 12 月 15 日简报](https://home.cern/atlas-sees-possible-hint-of-instantons/)将它列为线索。这个数字描述给定背景假设下的偏离程度，不能读作瞬子存在的概率。改变背景模型需要重评显著性，对量子场论存在性和谱隙的数学要求则没有改变。
+
 ## 11. 从理论到喷注：真正测量的是什么？
 
 实验测量的是末态粒子的动量、能量沉积、轨迹和由此重建的截面或喷注。喷注提供硬部分子动力学的证据，但不是一个有色夸克直接抵达探测器的照片。计算则需明确可观测量，组织短距离系数与长距离输入。

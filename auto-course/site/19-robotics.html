@@ -46,7 +46,7 @@ try {
 <div class="nav-part"><div class="nav-part-title">收官</div><ul><li><a href="23-closing.html">收官 · 反馈作为一种世界观</a></li></ul></div>
   <div class="sidebar-foot">
     <button id="theme-toggle">☀ / ☾</button>
-    <div class="build-time">构建于 2026-08-25 02:46</div>
+    <div class="build-time">构建于 2026-12-27 03:56</div>
   </div>
 </nav>
 <main id="content">
@@ -65,8 +65,11 @@ try {
 <li><a href="#_4">三、轨迹规划</a></li>
 <li><a href="#slam">四、状态估计与 SLAM</a></li>
 <li><a href="#_5">五、当前的活跃方向</a></li>
-<li><a href="#_6">六、机器人为什么是好的综合训练</a></li>
-<li><a href="#_7">七、要点</a></li>
+<li><a href="#_6">六、机器人为什么是好的综合训练</a><ul>
+<li><a href="#_7">都抓到了杯子，哪一条轨迹通过了验收</a></li>
+</ul>
+</li>
+<li><a href="#_8">七、要点</a></li>
 </ul>
 </div>
 </details>
@@ -308,7 +311,35 @@ J=\begin{bmatrix}-0.371625&amp;0.272593\\1.409585&amp;0.644743\end{bmatrix},
 </tbody>
 </table>
 <p><strong>且它有一个教学上的巨大优势：可以看见。</strong> 控制律的好坏直接表现为机器人动作的流畅或抖动——<strong>这种即时的、具身的反馈，是理解控制最有效的途径之一。</strong></p>
-<h2 id="_7">七、要点<a class="headerlink" href="#_7" title="Permanent link"></a></h2>
+<h3 id="_7">都抓到了杯子，哪一条轨迹通过了验收<a class="headerlink" href="#_7" title="Permanent link"></a></h3>
+<p><a href="https://deepmind.google/blog/gemini-robotics-2-5-accelerates-real-world-physical-intelligence/">Gemini Robotics 2.5 发布材料</a>描述跨任务与平台的测试。<a href="https://www.nist.gov/programs-projects/measurement-science-manufacturing-robotics">NIST 机器人测量项目</a>提供另一种读法，先说清楚测什么，再谈性能。下面用离线模拟记录拆分任务成功和闭环约束。</p>
+<table>
+<thead>
+<tr>
+<th>记录</th>
+<th style="text-align: right;">指令到执行的延迟</th>
+<th style="text-align: right;">轨迹横向误差峰值</th>
+<th>终态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>甲</td>
+<td style="text-align: right;">40 ms</td>
+<td style="text-align: right;">7 mm</td>
+<td>抓取完成</td>
+</tr>
+<tr>
+<td>乙</td>
+<td style="text-align: right;">160 ms</td>
+<td style="text-align: right;">18 mm</td>
+<td>抓取完成</td>
+</tr>
+</tbody>
+</table>
+<p>假定课堂任务约束为横向误差不得超过 10 mm，两次都完成，只有甲满足已给的误差条件。若传送带速度为每秒 100 mm，忽略预测与补偿时，两种延迟分别对应 4 mm 与 16 mm 的位置变化。它们能解释数量级，却不能独立证明误差由时延造成。</p>
+<p><strong>再追一步</strong>　若采样间隔长于误差尖峰，表里的最大值可能漏峰。回看时间戳、传感器同步与停止记录，再进入<a href="21-safe-control.html">安全控制</a>。本例阈值仅供算题。</p>
+<h2 id="_8">七、要点<a class="headerlink" href="#_8" title="Permanent link"></a></h2>
 <ul>
 <li><strong>逆运动学可能无解/多解/无穷解</strong>；<strong>奇异位形</strong>处雅可比降秩，需阻尼伪逆（正则化）；</li>
 <li><strong>动力学的结构性质</strong>（对称正定、反对称、参数线性）是控制与辨识方法的基础；</li>

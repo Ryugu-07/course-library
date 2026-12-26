@@ -128,6 +128,12 @@ Claude Code 的权限规则覆盖 Bash、Read、Edit、WebFetch、MCP 和 Agent�
 
 再补一张版本卡，才能比较不同系统：模型与推理配置、prompt、agent harness、工具、权限/沙箱、verifier、environment、evaluation harness、预算、超时和重复次数。只写“用了 Qwen/DeepSeek/Codex/Claude”不足以复现一次结果。
 
+### 从插件架构读到实际权限（2026 年 12 月）
+
+[DeepSeek Harness 的架构文档](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/architecture.md)把会话日志、工具注册和执行循环等作为可组合的插件。设计审查时先画出谁发事件、谁有权拒绝执行、谁记录结果。仅订阅“执行完成”的日志插件，无法代替写入前的许可检查。
+
+在[审批文档](https://learn.chatgpt.com/docs/agent-approvals-security)中核对当前版本支持的策略，旧配置里的策略名可能已经退出。换产品时分别验证宿主允许哪些工具、隔离层允许访问哪些资源、单次人工授权覆盖什么。用临时工作区内的无害样例测试一次允许和一次拒绝，记录实际状态是否改变。不能用开关同名推断实现相同。
+
 ## 9. 全课收束
 
 最小 Agent 只有一个循环和三个工具；成熟产品增加了协议、状态、上下文治理、权限、执行环境、可恢复任务、多 Agent、扩展生态和多种客户端。它们不是突然出现的魔法，而是每次真实失败后增加的一层工程答案。

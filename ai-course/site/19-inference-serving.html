@@ -49,7 +49,7 @@ try {
 <div class="nav-part"><div class="nav-part-title">研究课程 · 世界模型与具身智能</div><ul><li><a href="research-05-latent-world-model.html">世界模型 I · 潜在动力学</a></li><li><a href="research-06-model-based-planning.html">世界模型 II · 基于模型的规划</a></li><li><a href="research-07-vision-language-action.html">具身 I · 视觉语言动作模型</a></li><li><a href="research-08-embodied-evaluation.html">具身 II · 泛化与任务评估</a></li></ul></div>
   <div class="sidebar-foot">
     <button id="theme-toggle">☀ / ☾</button>
-    <div class="build-time">构建于 2026-10-28 02:18</div>
+    <div class="build-time">构建于 2026-12-27 03:56</div>
   </div>
 </nav>
 <main id="content">
@@ -75,8 +75,11 @@ try {
 <li><a href="#little">Little 定律的正确使用</a></li>
 </ul>
 </li>
-<li><a href="#5-checklist-slo">5. 容量规划 checklist：从产品 SLO 反推服务预算</a></li>
-<li><a href="#_1">本讲小结</a></li>
+<li><a href="#5-checklist-slo">5. 容量规划 checklist：从产品 SLO 反推服务预算</a><ul>
+<li><a href="#_1">给服务预算补一行常驻权重</a></li>
+</ul>
+</li>
+<li><a href="#_2">本讲小结</a></li>
 </ul>
 </div>
 </details>
@@ -296,7 +299,10 @@ T_{task}=\sum_{j=1}^{N_{model}}T_{serve,j}+T_{tools}+T_{verification}+T_{queue/a
 <li><strong>用 Little 做 sanity check。</strong>只在稳定时间窗内用 <span class="arithmatex">\(L\approx\lambda W\)</span> 检查数量级；一旦 arrival rate 逼近服务率，优先观察队列增长和 goodput，而不是把平均 throughput 当安全余量。</li>
 <li><strong>最后才谈硬件数量。</strong>扩容前先定位是 prefill、decode、KV、CPU 调度、网络还是外部依赖成为瓶颈；toy 模拟只帮助你提出测量问题，不能替真实压测或容量承诺。</li>
 </ol>
-<h2 id="_1">本讲小结<a class="headerlink" href="#_1" title="Permanent link"></a></h2>
+<h3 id="_1">给服务预算补一行常驻权重<a class="headerlink" href="#_1" title="Permanent link"></a></h3>
+<p>回到<a href="10-model-landscape.html">模型地图里的 Qwen4 算例</a>。即使一次只激活部分专家，部署仍需说明其他参数在何处驻留。若课堂假设可用内存为 32 GiB，理想权重占 26.5 GiB，运行工作区预留 3 GiB，余下 2.5 GiB 才能给缓存与其他开销。若某配置每条请求另外需要 0.75 GiB，按这些假设连四条并发都容不下。实际测量需另记量化元数据和分配器峰值。</p>
+<p><strong>把两种命中分开。</strong> <a href="https://api-docs.deepseek.com/guides/kv_cache">DeepSeek 的接口缓存说明</a>讨论请求之间共享前缀的命中。服务端计费记录与本地引擎能否同时常驻四条序列，回答不同的问题。记录首轮冷启动和重复前缀的热请求，别把一次账单下降直接写成峰值显存下降。</p>
+<h2 id="_2">本讲小结<a class="headerlink" href="#_2" title="Permanent link"></a></h2>
 <ul>
 <li>TTFT、TPOT、E2E、queue delay 是不同时间段；p50/p95/p99 必须来自请求级分布；</li>
 <li>prefill 更像输入处理，decode 更像逐 token 的 active-sequence 竞争；KV-cache 把并发与输出长度连起来；</li>

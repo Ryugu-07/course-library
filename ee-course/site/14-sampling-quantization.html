@@ -48,7 +48,7 @@ try {
 <div class="nav-part"><div class="nav-part-title">收官</div><ul><li><a href="28-capstone-sensor-node.html">收官 · 低功耗多传感器节点</a></li></ul></div>
   <div class="sidebar-foot">
     <button id="theme-toggle">☀ / ☾</button>
-    <div class="build-time">构建于 2026-09-01 17:02</div>
+    <div class="build-time">构建于 2026-12-27 03:56</div>
   </div>
 </nav>
 <main id="content">
@@ -66,9 +66,12 @@ try {
 </ul>
 </li>
 <li><a href="#1-nyquist">1. Nyquist 条件是采样前的条件</a></li>
-<li><a href="#2_1">2. 量化与有效位数</a></li>
+<li><a href="#2_1">2. 量化与有效位数</a><ul>
+<li><a href="#_1">同样的时间误差，电压误差为什么不同</a></li>
+</ul>
+</li>
 <li><a href="#3">3. 小结</a></li>
-<li><a href="#_1">资料与边界</a></li>
+<li><a href="#_2">资料与边界</a></li>
 </ul>
 </div>
 </details>
@@ -212,9 +215,16 @@ Q(x)=-V_{\mathrm{FS}}+\left(k+\frac12\right)q,
 <p>采样定理讨论的是信号在采样前已经带限的情形。若模拟输入仍含有高频能量，采样频谱会周期重复并重叠；ADC 之后的数字滤波只能处理已经折叠后的频率，不能可靠区分原始来源。抗混叠滤波器的设计因此属于模拟链路的一部分，不是软件事后补丁。</p>
 <h2 id="2_1">2. 量化与有效位数<a class="headerlink" href="#2_1" title="Permanent link"></a></h2>
 <p>理想位数决定码宽，不决定完整转换器的噪声、失真、线性、参考稳定性和时钟质量。量化 rms <span class="arithmatex">\(q/\sqrt{12}\)</span> 是在误差近似均匀且与信号不相关时的模型；ENOB 用实测性能反推“等效位数”，应附测试条件。</p>
+<h3 id="_1">同样的时间误差，电压误差为什么不同<a class="headerlink" href="#_1" title="Permanent link"></a></h3>
+<p>把采样时刻向右挪 <span class="arithmatex">\(\Delta t\)</span>，一阶近似给出 <span class="arithmatex">\(\Delta v\approx v'(t)\Delta t\)</span>。画一条正弦曲线，在波峰和过零点各画同宽的时间窗。波峰附近斜率接近零，过零点附近斜率最大。提高位数能缩小量化台阶，却不能把时钟拉回原处。</p>
+<p>设输入为 <span class="arithmatex">\(A\sin(2\pi ft)\)</span>，采样时差与信号独立、均值为零且均方根值为 <span class="arithmatex">\(\sigma_t\)</span>。在小抖动和均匀相位假设下，斜率均方根为 <span class="arithmatex">\(2\pi fA/\sqrt{2}\)</span>。用信号均方根除以一阶误差均方根，抖动单独限制的信噪比约为</p>
+<div class="arithmatex">\[
+\mathrm{SNR}_{j}=-20\log_{10}(2\pi f\sigma_t)\ \mathrm{dB}.
+\]</div>
+<p><strong>复算</strong>　若抖动为 1 ps，输入从 1 MHz 变为 10 MHz，结果约从 104 dB 降到 84 dB。这里用输入频率，不能随手换成采样率。实际系统还会叠加量化噪声、失真等。参看 <a href="https://www.analog.com/media/en/training-seminars/design-handbooks/High-Speed-System-Applications/Section1.pdf#page=38">Analog Devices 采样教材</a>。</p>
 <h2 id="3">3. 小结<a class="headerlink" href="#3" title="Permanent link"></a></h2>
 <p>采样率必须相对于采样前最高频率留余量，抗混叠滤波器负责在模拟域减少频谱重叠；混叠频率按 <span class="arithmatex">\(f_s\)</span> 周期折叠。量化步长随 <span class="arithmatex">\(2^{-N}\)</span> 缩小，理想量化噪声和 SNR 可给出数量级，但真实 ENOB 还受模拟噪声、失真、时钟抖动、参考和输入范围影响。最终验收必须把模型、测量证据和数据手册约束分开。</p>
-<h2 id="_1">资料与边界<a class="headerlink" href="#_1" title="Permanent link"></a></h2>
+<h2 id="_2">资料与边界<a class="headerlink" href="#_2" title="Permanent link"></a></h2>
 <ul>
 <li>采样、滤波和信号测量的课程入口是 <a href="https://ocw.mit.edu/courses/6-071j-introduction-to-electronics-signals-and-measurement-spring-2006/">MIT OpenCourseWare 6.071J: Introduction to Electronics, Signals, and Measurement</a>。</li>
 <li>电路、动态和信号接口基础可回看 <a href="https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/">MIT OpenCourseWare 6.002: Circuits and Electronics</a>。</li>

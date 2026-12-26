@@ -123,3 +123,5 @@ $A_2=-2p$，所以 $N_2=p^2+1+2p=(p+1)^2$，达到 $\mathbb F_{p^2}$ 窗口的�
 | Galois 表示 | $G_{\mathbb Q}\to\mathrm{GL}_2(\mathbb Z_\ell)$ | 好素数 $p\ne\ell$ 才用所述局部公式 |
 
 实际访问 **2026-09-08**：[Milne，2020 第二版](https://www.jmilne.org/math/Books/EC2.pdf)；[Sutherland，2023 第 6–8、23–25 讲](https://math.mit.edu/classes/18.783/2023/lectures.html)；[全实三次域模性，首稿 2019-01-11、期刊 2020](https://arxiv.org/abs/1901.03436)；[算术型双曲一致化，首稿 2026-07-04、修订 2026-08-27，预印本](https://arxiv.org/abs/2607.03830)。
+
+下一讲把一连串局部迹汇入欧拉乘积。先想一想，当中心值为零，怎样区分一次消失和两次消失？继续读[BSD 与消失阶](nt-05-bsd.html)。

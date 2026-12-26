@@ -62,7 +62,9 @@ seed=任意, denoise=1.0   (文生图=全程去噪, 第02讲)
 
 ### 7. Save Image —— 落盘
 
-写入 `E:\AI\Outputs`（第 06 讲的启动参数指定的）。**顺带把整个工作流 JSON 嵌进 PNG 元数据**——所以任何 ComfyUI 生成的 PNG 拖回画布都能还原完整工作流（复现自己旧图、学别人图的头号途径；也提醒你：**发图给别人 = 连提示词带参数一起发了**，介意就先洗掉元数据）。
+本课第 06 讲设置的输出目录为 `E:\AI\Outputs`。默认保存节点常把工作流与提示信息写进 PNG。根据[官方元数据说明](https://docs.comfy.org/development/api-development/workflow-metadata)，保存节点、禁用元数据的设置和后续转码都会影响可恢复性。分享前检查是否带有提示词与本地路径，复现时另存工作流 JSON、节点版本和模型清单。
+
+**故障定位**　原图可以拖回画布，聊天软件转发后不能恢复，先比较文件元数据。能恢复图却有红色节点，查节点包与版本。节点齐全仍找不到权重，再查文件和目录。[模板与节点的发布记录](https://github.com/Comfy-Org/ComfyUI/releases)与[依赖说明](https://docs.comfy.org/basic-concepts/dependencies)可以帮助区分这三类问题。
 
 对照表收束（贴在心里）：
 

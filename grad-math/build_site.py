@@ -144,12 +144,14 @@ COURSE = [
         ("frontier-01-schrodinger-bridge.md", "前沿 I · Schrödinger 桥与路径空间"),
         ("frontier-02-singular-spde.md", "前沿 II · 奇异 SPDE 与重整化"),
         ("frontier-03-geometric-langlands.md", "前沿 III · 几何 Langlands"),
+        ("frontier-04-resolution.md", "前沿 IV · 从尖点到奇点消解"),
     ]),
     ("研究课程 · 现代数论入口", [
         ("nt-01-elliptic-counting.md", "数论 I · 有限域上的椭圆曲线"),
         ("nt-02-elliptic-group.md", "数论 II · 椭圆曲线群与有理点"),
         ("nt-03-modular-forms.md", "数论 III · 模形式与 q 展开"),
         ("nt-04-frobenius-galois.md", "数论 IV · Frobenius 与 Galois 表示"),
+        ("nt-05-bsd.md", "数论 V · BSD 与消失阶"),
     ]),
     ("研究课程 · 微观到宏观", [
         ("kinetic-01-liouville-marginals.md", "动理学 I · Liouville 与边缘分布"),

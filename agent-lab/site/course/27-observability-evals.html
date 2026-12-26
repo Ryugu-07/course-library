@@ -46,7 +46,10 @@
 </ul>
 </li>
 <li><a href="#5-trace">5. Trace 驱动改进</a></li>
-<li><a href="#6">6. 成本、缓存和路由</a></li>
+<li><a href="#6">6. 成本、缓存和路由</a><ul>
+<li><a href="#_3">一条运行轨迹里，谁在什么时候改变了结果</a></li>
+</ul>
+</li>
 <li><a href="#7">7. 本章实验</a></li>
 </ul>
 </div>
@@ -199,6 +202,10 @@
 <h2 id="6">6. 成本、缓存和路由<a class="headerlink" href="#6" title="Permanent link"></a></h2>
 <p>重复的仓库索引、相同文档和不变工具定义可以缓存；大日志摘要可以由便宜模型完成；高风险架构决策使用更强模型。成本优化不能破坏来源与版本检查，否则缓存旧文件会让 Agent 基于过期事实工作。</p>
 <p>预算应与任务价值绑定。自动格式修复不值得无限推理；生产事故诊断可以分配更高时间和模型预算，但权限仍不能自动扩大。</p>
+<h3 id="_3">一条运行轨迹里，谁在什么时候改变了结果<a class="headerlink" href="#_3" title="Permanent link"></a></h3>
+<p>给评审实验留四个事件，分别记录首次独立判断、读取同伴结论、运行反例、人工接管。每个事件记时间、任务 ID、证据出处、决策者和是否改变了外部状态。只存必要摘要，剔除密钥、个人信息与无关原文。</p>
+<p>例如系统在第 8 分钟得到错误结论，第 9 分钟写入测试分支，第 12 分钟收到异步复核，第 15 分钟人工撤回。最终修复成功，但写入曾经生效三分钟才被复核发现。若要求“任何未核验结果都不能写入”，应在写入前同步检查。事后发现和撤回只能证明恢复链条工作过。</p>
+<p><a href="https://www.anthropic.com/research/ai-changing-ai-research">Anthropic 内部研究</a>按任务观察人类参与程度。读比例之前先问统计单位是一项任务、一段轨迹还是一个项目。对照<a href="20-parallel-orchestration.html">并行评审</a>，把接管前后的成功率和成本分列。</p>
 <h2 id="7">7. 本章实验<a class="headerlink" href="#7" title="Permanent link"></a></h2>
 <p>实验 08 用模拟任务集比较 v0 与 v1。先选 model-only、harness-only 或 combined 对照，再调整故障率和候选策略；观察成功率、错误完成、安全事件和成本并不会同时朝同一方向变化。实验必须显示哪一层被改变，并把失败归入 context、tool、runtime、verification 或 safety，不能把所有退化都归咎于“模型不够聪明”。发布判断是多指标约束，而不是追求一个最高分。</p>
 <div class="admonition warning">

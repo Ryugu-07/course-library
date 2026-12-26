@@ -29,7 +29,7 @@
 <div class="nav-part"><div class="nav-part-title">工作流实验室</div><ul><li><a href="workflows.html">工作流包使用说明（wf01–wf07）</a></li></ul></div>
   <div class="sidebar-foot">
     <button id="theme-toggle">☀ / ☾</button>
-    <div class="build-time">构建于 2026-10-28 02:18</div>
+    <div class="build-time">构建于 2026-12-27 03:58</div>
   </div>
 </nav>
 <main id="content">
@@ -39,6 +39,7 @@
 <li><a href="#1">1. 同一个模型，三类任务</a></li>
 <li><a href="#2">2. 三件套与双路参考条件</a></li>
 <li><a href="#3">3. 下载哪些文件，怎样接入</a><ul>
+<li><a href="#_1">旧模板还原出来，为什么成图仍然不同</a></li>
 <li><a href="#31">3.1 直接导入官方模板</a></li>
 <li><a href="#32-turbo">3.2 Turbo：权重与时间网格一起换</a></li>
 <li><a href="#33">3.3 提示词增强：先改的是条件，不是画图模型</a></li>
@@ -55,8 +56,8 @@
 </ul>
 </li>
 <li><a href="#6-16gb">6. 16GB 上机记录与排障</a></li>
-<li><a href="#_1">迁移题</a></li>
-<li><a href="#_2">来源与版本</a></li>
+<li><a href="#_2">迁移题</a></li>
+<li><a href="#_3">来源与版本</a></li>
 </ul>
 </div>
 </details>
@@ -138,6 +139,9 @@
 </tbody>
 </table>
 <p>从 <a href="https://huggingface.co/Comfy-Org/Qwen-Image-2.1/tree/main">Comfy-Org 权重目录</a>取文件；已有 BF16 模型可在对应 loader 中选择。<code>w4a8</code> 是另一个编码器选项，不能把不同量化名称当成相同后端要求。若沿用第 06 讲的外置模型目录，先检查模型路径映射，再按分类放置；不要另建一套互相覆盖的目录。</p>
+<h3 id="_1">旧模板还原出来，为什么成图仍然不同<a class="headerlink" href="#_1" title="Permanent link"></a></h3>
+<p>将第 07 讲的元数据检查用在同一个透明图工作流上。第一步比较图中节点的类型和连接。第二步核对加载的文件到底属于基础版、Turbo 还是其他变体。第三步再区分透明通道丢失和生成结果不理想，先查原始输出的通道，再查导出和转发是否把背景合成进去了。保留原文件和可重开的 JSON，单独记下权重与运行版本。</p>
+<p>2026 年 12 月复查的<a href="https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/README.md">基础模型卡</a>仍列 Qwen Research License。代码仓库的许可标签与权重条款分别读取。这里没有重跑本地推理，原先的硬件限制和模板日期继续保留。</p>
 <h3 id="31">3.1 直接导入官方模板<a class="headerlink" href="#31" title="Permanent link"></a></h3>
 <ul>
 <li><a href="https://raw.githubusercontent.com/Comfy-Org/workflow_templates/371a7b7171bbd11e9cc92ef615ba5ad223d7e5b4/templates/image_qwen_image_2_1_t2i.json">文生图 UI JSON（固定版本下载）</a></li>
@@ -282,7 +286,7 @@ batch / offload与cache设置 / 输出尺寸:
 <li><strong>编辑位置变了</strong>：检查第一张参考图、缩放参数、<code>custom_size</code>，以及提示词是否误指了参考图编号。</li>
 </ul>
 <p>本次仅完成课程、模板结构与来源核验；上机表格没有实测数字，Win 安装没有被自动升级。</p>
-<h2 id="_1">迁移题<a class="headerlink" href="#_1" title="Permanent link"></a></h2>
+<h2 id="_2">迁移题<a class="headerlink" href="#_2" title="Permanent link"></a></h2>
 <details><summary>1. 7B 模型是否一定能放进 16GB 显存？</summary>
 <p>不能。7B仅指生成组件，编码器、VAE、激活和缓存仍需内存；量化、卸载和图像尺寸也影响峰值。必须记录具体三件套和完整运行，而不是只算生成权重字节数。</p>
 </details>
@@ -299,7 +303,7 @@ batch / offload与cache设置 / 输出尺寸:
 <summary>4. 开启 PE、换成 Turbo，出图更快也更漂亮，是否能断言 Turbo 更遵循原指令？</summary>
 <p>不能。生成配方与实际提示词同时变了；PE 甚至可能改掉原约束。先保存增强文本，按第 3.3 节分别比较同配方不同文本、同文本不同配方，并逐项检查“只换外套、脸和背景不变”。快还要说明是否计入 PE 和模型加载；整套配方的比较也不等于单独证明蒸馏或某个采样点有效。</p>
 </details>
-<h2 id="_2">来源与版本<a class="headerlink" href="#_2" title="Permanent link"></a></h2>
+<h2 id="_3">来源与版本<a class="headerlink" href="#_3" title="Permanent link"></a></h2>
 <p>本讲将教学推导与官方事实分开：CFG代入、面积缩放和alpha合成是解释；能力、节点和文件名按以下来源核验。后续官方更新可能改变模板默认值。</p>
 <ul>
 <li><a href="https://huggingface.co/Qwen/Qwen-Image-2.1">Qwen 官方模型卡</a>与<a href="https://qwen.ai/blog?id=qwen-image-2.1">发布说明</a>。</li>
