@@ -49,7 +49,7 @@ try {
 <div class="nav-part"><div class="nav-part-title">研究课程 · 世界模型与具身智能</div><ul><li><a href="research-05-latent-world-model.html">世界模型 I · 潜在动力学</a></li><li><a href="research-06-model-based-planning.html">世界模型 II · 基于模型的规划</a></li><li><a href="research-07-vision-language-action.html">具身 I · 视觉语言动作模型</a></li><li><a href="research-08-embodied-evaluation.html">具身 II · 泛化与任务评估</a></li></ul></div>
   <div class="sidebar-foot">
     <button id="theme-toggle">☀ / ☾</button>
-    <div class="build-time">构建于 2026-12-27 03:56</div>
+    <div class="build-time">构建于 2026-12-27 18:16</div>
   </div>
 </nav>
 <main id="content">
@@ -92,6 +92,7 @@ try {
 <li><a href="#53-navierstokes">5.3 Navier–Stokes：先讀問題，再比較估計</a></li>
 <li><a href="#54-ramsey-ai">5.4 Ramsey：有限證書、一般定理與 AI 的角色</a></li>
 <li><a href="#55">5.5 題目縮小了一點，證明仍可完全正確</a></li>
+<li><a href="#bsd-lean-2026-12-27">同一組 BSD 手稿，三個 Lean 目標（2026-12-27 增補）</a></li>
 </ul>
 </li>
 <li><a href="#6">6. 為一份證明寫可檢查的結論</a></li>
@@ -420,6 +421,34 @@ R(k+1,s+1)\ge R(k,s)+2k+2s,\qquad 5\le k\le s.
 <p>拿函數 f(x) = 1/x 試一下。在開區間 (0,1) 它處處連續，靠近零時卻無上界。加上緊緻區間的條件，極值定理就能保證有界。這份證明可以完全正確，而讀者原本問的命題卻是假的。</p>
 <p><strong>審讀順序</strong>　先圈出對象和量詞，再展開會改變範圍的定義，最後核對依賴、編譯日誌和人工解說。若先看綠色通過標記，很容易錯過第一行新增的條件。</p>
 <p><a href="https://www.anthropic.com/research/tools-for-a-golden-library">Anthropic 十二月的抽查報告</a>比較六個外部庫，抽樣單位含定理和定義。它給的是特定樣本及審閱準則下的結果，不能據此給一份新證明指派出錯概率。<a href="https://www.math.ias.edu/~bhatt/resolutions/index.html">奇點消解材料的轉交說明</a>又提供另一個問題，配套解說能否忠實轉述已編譯的程式？請把這兩種差異分別寫進審閱表。</p>
+<div id="bsd-387"></div>
+
+<h3 id="bsd-lean-2026-12-27">同一組 BSD 手稿，三個 Lean 目標（2026-12-27 增補）<a class="headerlink" href="#bsd-lean-2026-12-27" title="Permanent link"></a></h3>
+<p>假設有人說「這一組連扭曲後的首項公式也形式化了」。先把 <a href="https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md">第 387 組的範圍說明</a>放在旁邊，翻到三個挑戰檔的結論。試找兩個記號，消失階 <code>analyticOrderAt</code> 和反覆求導 <code>iteratedDeriv</code>。</p>
+<table>
+<thead>
+<tr>
+<th>挑戰檔</th>
+<th>讀到哪一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/StrongBSD.lean#L153-L174">StrongBSD</a></td>
+<td>有理數域上的橢圓曲線。除了消失階，還把第 <span class="arithmatex">\(r\)</span> 階導數除以 <span class="arithmatex">\(r!\)</span>，與含週期、調節子等因子的算式比較。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean#L626-L631">NumberFieldBSD</a></td>
+<td>數域上的阿貝爾簇。結論中有正數 <span class="arithmatex">\(c\)</span>，要回看算術資料的定義，才能判斷它代表什麼。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/EquivariantBSDRank.lean#L180-L189">EquivariantBSDRank</a></td>
+<td>Artin 扭曲。結論把消失階等同於交織映射空間的維數，到此為止。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>試判斷。</strong> 把首項 <span class="arithmatex">\(6h^2\)</span> 改成 <span class="arithmatex">\(9h^2\)</span>，第三個目標中的消失階會變嗎？兩者都是 2。這個目標無法區分兩個係數。即使順利重放第三項，也不能據此宣稱已驗證扭曲後的首項公式。</p>
+<p>挑戰檔以 <code>sorry</code> 留出待證位置。<a href="https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/StrongBSD.json">比較設定</a>另列解答模組和要比對的宣告。這次只核對目標與設定，沒有執行核心重放。可對讀<a href="../../grad-math/site/nt-05-bsd.html">數學講義中的首項公式</a>。</p>
 <h2 id="6">6. 為一份證明寫可檢查的結論<a class="headerlink" href="#6" title="Permanent link"></a></h2>
 <p>按這個順序留下材料：</p>
 <ol>
@@ -432,7 +461,7 @@ R(k+1,s+1)\ge R(k,s)+2k+2s,\qquad 5\le k\le s.
 <p>例如可寫：「在指定 commit 與允許公理下，宣告 T 的依賴已由檢查器重放；T 的定義與量詞經人工核對符合目標；原英文推導尚未審讀。」若只讀了 README，就把第一句改成「作者報告完成重放，本次未執行」。如實報告工作範圍不會降低證明助手的價值，反而讓下一位讀者知道該從哪一步接手。</p>
 <p><strong>本課目前的結果</strong>是：小型合取交換例子完成本機檢查；研究專案完成指定材料的閱讀與對照；NS 全證明、Ramsey 全專案及 10 月 26 日新宣告均未由本課獨立驗收。這幾種狀態可以同時存在。</p>
 <h2 id="_1">來源、版本與實際核讀範圍<a class="headerlink" href="#_1" title="Permanent link"></a></h2>
-<p><strong>維護核查：2026-10-28。</strong> 下表不表示重讀了全部工具原始碼或重現了研究結果；書面來源與本機執行分開記錄。</p>
+<p><strong>下表核查日期為 2026-10-28。</strong> 12 月 27 日新增的 BSD 案例另在段內標明來源與核讀範圍。 下表不表示重讀了全部工具原始碼或重現了研究結果；書面來源與本機執行分開記錄。</p>
 <table>
 <thead>
 <tr>

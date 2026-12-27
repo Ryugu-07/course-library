@@ -88,6 +88,16 @@ $$N_r=\sum_{d\mid r}d\,b_d.$$
 
 可以在前文 $\mathbb F_{25}=\mathbb F_5[u]/(u^2-2)$ 的枚举中实际检查：9 个旧点逐个固定，其余18个点两两交换。这项核验只用域运算和坐标 Frobenius，不重复调用迹递推。
 
+### 固定一个素数，还是换很多素数？
+
+前面固定 $p$，让扩域次数增长。现在反过来，固定椭圆曲线，只在 $\mathbb F_p$ 上数点，让好素数 $p$ 不断变化。要比较不同素数处的迹，先用 Hasse 界把它们放到同一把尺子上：
+
+$$ x_p=\frac{a_p}{2\sqrt p}\in[-1,1]. $$
+
+落在同一区间，是否意味着各段出现得一样频繁？界只告诉我们哪些值可能出现。Sato–Tate 问的是，把素数上限逐渐推高，归一化数据最终呈现什么分布。
+
+**研究记录 · 2026 年 12 月 27 日。** OpenAI 在[第 387 组](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md)还报告了数域上阿贝尔簇的 Sato–Tate 结果。[形式声明](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/SatoTate.lean#L266-L287)比较的是归一化 Frobenius 共轭类的平均与相应紧群上 Haar 概率测度给出的平均。取迹只看到其中一个投影。不能把群上的均匀性读成区间上的均匀分布。本课未独立重放该证明。
+
 ## 6. 实验与迁移
 
 <div class="learning-lab" data-learning-lab="research-math" data-research-topic="nt-frobenius" markdown="1">

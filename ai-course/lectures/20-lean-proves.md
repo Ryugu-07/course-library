@@ -444,6 +444,22 @@ $R(2,2)=2$，若不顧條件硬套，就會得 $R(3,3)\ge2+4+4=10$，與剛才�
 
 [Anthropic 十二月的抽查報告](https://www.anthropic.com/research/tools-for-a-golden-library)比較六個外部庫，抽樣單位含定理和定義。它給的是特定樣本及審閱準則下的結果，不能據此給一份新證明指派出錯概率。[奇點消解材料的轉交說明](https://www.math.ias.edu/~bhatt/resolutions/index.html)又提供另一個問題，配套解說能否忠實轉述已編譯的程式？請把這兩種差異分別寫進審閱表。
 
+<div id="bsd-387"></div>
+
+### 同一組 BSD 手稿，三個 Lean 目標（2026-12-27 增補）
+
+假設有人說「這一組連扭曲後的首項公式也形式化了」。先把 [第 387 組的範圍說明](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md)放在旁邊，翻到三個挑戰檔的結論。試找兩個記號，消失階 <code>analyticOrderAt</code> 和反覆求導 <code>iteratedDeriv</code>。
+
+| 挑戰檔 | 讀到哪一步 |
+|---|---|
+| [StrongBSD](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/StrongBSD.lean#L153-L174) | 有理數域上的橢圓曲線。除了消失階，還把第 $r$ 階導數除以 $r!$，與含週期、調節子等因子的算式比較。 |
+| [NumberFieldBSD](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean#L626-L631) | 數域上的阿貝爾簇。結論中有正數 $c$，要回看算術資料的定義，才能判斷它代表什麼。 |
+| [EquivariantBSDRank](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/EquivariantBSDRank.lean#L180-L189) | Artin 扭曲。結論把消失階等同於交織映射空間的維數，到此為止。 |
+
+**試判斷。** 把首項 $6h^2$ 改成 $9h^2$，第三個目標中的消失階會變嗎？兩者都是 2。這個目標無法區分兩個係數。即使順利重放第三項，也不能據此宣稱已驗證扭曲後的首項公式。
+
+挑戰檔以 <code>sorry</code> 留出待證位置。[比較設定](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/StrongBSD.json)另列解答模組和要比對的宣告。這次只核對目標與設定，沒有執行核心重放。可對讀[數學講義中的首項公式](../../grad-math/site/nt-05-bsd.html)。
+
 ## 6. 為一份證明寫可檢查的結論
 
 按這個順序留下材料：
@@ -460,7 +476,7 @@ $R(2,2)=2$，若不顧條件硬套，就會得 $R(3,3)\ge2+4+4=10$，與剛才�
 
 ## 來源、版本與實際核讀範圍
 
-**維護核查：2026-10-28。** 下表不表示重讀了全部工具原始碼或重現了研究結果；書面來源與本機執行分開記錄。
+**下表核查日期為 2026-10-28。** 12 月 27 日新增的 BSD 案例另在段內標明來源與核讀範圍。 下表不表示重讀了全部工具原始碼或重現了研究結果；書面來源與本機執行分開記錄。
 
 | 材料 | 用途與實際範圍 |
 |---|---|

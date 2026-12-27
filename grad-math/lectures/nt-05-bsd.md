@@ -69,4 +69,31 @@ $$
 
 [Clay 原问题](https://www.claymath.org/millennium/birch-and-swinnerton-dyer-conjecture/) · [Milne，Elliptic Curves](https://www.jmilne.org/math/Books/EC2.pdf) · [回看素数与零点](../../math-course/site/complex-04-primes.html)。
 
-**研究记录 · 2026 年 12 月 27 日**　[Clay 12 月 23 日公告](https://www.claymath.org/news/millennium-prize-problems-update-2/)称 12 月 19 日公开了一份附形式化验证的拟议解答。读后续材料时，请核对底域、秩公式、有限性及首项公式各覆盖到哪里。本课没有独立验收这些主张。
+## 研究进展 · 从秩到首项（2026 年 12 月 27 日）
+
+回到 $6h^2$ 和 $9h^2$。把 $h$ 减半，两项都会缩成四分之一，做比值时系数正好被消掉。已知消失阶为 $r$，怎样区分它们？换一个观察量：
+
+$$ \lim_{h\to0}\frac{L(E,1+h)}{h^r}=c. $$
+
+取 $r=2$，两份示例给出 6 和 9。强 BSD 要从曲线的算术数据独立给出这个数。
+
+[12 月 19 日的手稿组](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-19-2026)提出了有理数域上椭圆曲线的秩公式，以及数域上阿贝尔簇的 Ш 有限性。两项合起来仍未给出一般的首项系数。[Clay 12 月 23 日公告](https://www.claymath.org/news/millennium-prize-problems-update-2/)讨论的是这一轮，时间早于下列新稿。
+
+**12 月 25 日版，27 日公开合入。** OpenAI 的[椭圆曲线稿，定理 1.1](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026/build/main.tex#L195-L209)提出对所有 $E/\mathbb Q$ 证明首项公式。[数域稿，定理 1.1](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/The-Birch-and-Swinnerton-Dyer-conjecture-for-abelian-varieties-over-number-fields-December-25-2026/build/main.tex#L155-L181)进一步覆盖任意数域 $K$ 上的阿贝尔簇 $A$。一般公式的分母是 $A$ 和对偶簇 $A^\vee$ 的有理扭点群阶之积。椭圆曲线与自身对偶，才写成了熟悉的平方。
+
+### 合成算术上同调在这里做什么？
+
+假如只知道两个首项系数之比是 $2:3$，那么 $(6,9)$ 和 $(12,18)$ 都符合。要得到精确的值，还要确定共同尺度。沿着这个问题读 [Synthetic Arithmetic Cohomology 四篇手稿](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026)，能看出各篇的分工。
+
+| 阅读顺序 | 在作者的论证中追问什么 |
+|---|---|
+| I · 构造与 Riemann–Roch | 怎样让上同调群的长度反映 Artin 零点及其重数？ |
+| II · Galois 比较 | 用有限系数时，怎样从新构造中读回整体到局部的 Galois 上同调映射？ |
+| III · 周期、高度与调节子 | 怎样把周期和高度配对放进同一套行列式计算，比较两个算术体积？ |
+| IV · 阿贝尔簇的 $L$ 函数 | 怎样确定相对比较留下的尺度，得到消失阶和首项的绝对值？ |
+
+**绝对值还差一步。** $6h^2$ 与 $-6h^2$ 的首项绝对值相同。数域主稿利用 Frobenius 迹和的抵消，在实数 $s>1$ 上确定正号。这里给出的延拓区域是 $\Re s>1$ 加上中心附近的一个圆盘。不能由此推出一般情形下整个复平面的亚纯延拓和函数方程。
+
+**核读范围。** 本次对照了两篇主稿的定理、系列说明及 [Lean 形式化范围](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md)，没有逐篇验算证明或独立重放 Lean。OpenAI 将[这些材料](https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/README.md)列为研究资料。想核对扭曲情形的结论究竟到哪一步，可读 [AI 课的声明对照](../../ai-course/site/20-lean-proves.html#bsd-387)。
+
+继续学习：[现代算术几何与 L 函数九讲](index.html#arithmetic-geometry) · [直接读强 BSD 的算术体积](agl-07-leading.html)。

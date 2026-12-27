@@ -69,6 +69,16 @@
 
 [有限域上的椭圆曲线](nt-01-elliptic-counting.html) → [椭圆曲线群与有理点](nt-02-elliptic-group.html) → [模形式与 q 展开](nt-03-modular-forms.html) → [Frobenius 与 Galois 表示](nt-04-frobenius-galois.html) → [BSD 与消失阶](nt-05-bsd.html)。
 
+<h3 id="arithmetic-geometry">现代算术几何与 L 函数 · 九讲</h3>
+
+建议先读完数论五讲。若只想核对新稿的主张，从第七讲读起，遇到陌生因子再回看前六讲。第八、九讲按 2026 年 12 月 27 日公开材料标明核读范围。
+
+**从地方到几何对象**　[01 · 数域与局部视角](agl-01-places.html) → [02 · 概形、层与粘合障碍](agl-02-sheaves.html) → [03 · 阿贝尔簇与对偶性](agl-03-dual.html)。
+
+**从局部条件到解析函数**　[04 · Galois 上同调与 Selmer 群](agl-04-selmer.html) → [05 · 高度、周期与调节子](agl-05-height.html) → [06 · Artin L 函数与扭曲](agl-06-artin.html)。
+
+**从首项公式到证明审读**　[07 · 强 BSD 与算术体积](agl-07-leading.html) → [08 · 合成算术上同调导读](agl-08-synthetic.html) → [09 · 怎样核读 AI 数学证明](agl-09-verify.html)。
+
 **从局部走向整体的另一条路线**
 
 [切空间](bridge-11-tangent-spaces.html) → [仿射粘合](bridge-13-affine-gluing.html) → [从尖点到奇点消解](frontier-04-resolution.html)。先算一条曲线，再读正特征与混合特征问题的范围。

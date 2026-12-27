@@ -153,6 +153,17 @@ COURSE = [
         ("nt-04-frobenius-galois.md", "数论 IV · Frobenius 与 Galois 表示"),
         ("nt-05-bsd.md", "数论 V · BSD 与消失阶"),
     ]),
+    ("现代算术几何与 L 函数", [
+        ("agl-01-places.md", "算术几何 01 · 数域与局部视角"),
+        ("agl-02-sheaves.md", "算术几何 02 · 概形、层与粘合障碍"),
+        ("agl-03-dual.md", "算术几何 03 · 阿贝尔簇与对偶性"),
+        ("agl-04-selmer.md", "算术几何 04 · Galois 上同调与 Selmer 群"),
+        ("agl-05-height.md", "算术几何 05 · 高度、周期与调节子"),
+        ("agl-06-artin.md", "算术几何 06 · Artin L 函数与扭曲"),
+        ("agl-07-leading.md", "算术几何 07 · 强 BSD 与算术体积"),
+        ("agl-08-synthetic.md", "算术几何 08 · 合成算术上同调导读"),
+        ("agl-09-verify.md", "算术几何 09 · 怎样核读 AI 数学证明"),
+    ]),
     ("研究课程 · 微观到宏观", [
         ("kinetic-01-liouville-marginals.md", "动理学 I · Liouville 与边缘分布"),
         ("kinetic-02-boltzmann-collisions.md", "动理学 II · 碰撞与 Boltzmann 方程"),
