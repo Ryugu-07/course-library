@@ -1,0 +1,74 @@
+/* One focusable control. The light and trails may extend beyond its hit area. */
+#theme-toggle.eclipse {
+  --orbit: 96px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--orbit);
+  min-height: 44px;
+  height: calc(var(--orbit) * .475);
+  vertical-align: middle;
+  appearance: none;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 100vmax;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#theme-toggle.eclipse:focus-visible {
+  outline: 2px solid var(--focus, var(--link, var(--blue, #477280)));
+  outline-offset: 4px;
+}
+#theme-toggle.eclipse canvas {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+  margin: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+#sidebar .eclipse-head {
+  /* Keep out-of-track sparks inside the scroll pane, including on phones. */
+  overflow: clip;
+  overflow-clip-margin: 13px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 6px;
+  align-items: center;
+}
+#sidebar .eclipse-head .site-title { line-height: 1.4; text-wrap: balance; }
+#sidebar .eclipse-head .site-subtitle { grid-column: 1 / -1; }
+#sidebar .eclipse-head #theme-toggle.eclipse {
+  --orbit: 76px;
+  grid-area: 1 / 2;
+}
+#sidebar .eclipse-head .eclipse-long { font-size: 16px; letter-spacing: 0; }
+@media (max-width: 900px) {
+  #sidebar .eclipse-head { margin-top: 31px; }
+}
+@media print {
+  #theme-toggle.eclipse { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.eclipse-changing body:not(.eclipse-stage), html.eclipse-changing #sidebar,
+  html.eclipse-changing .cl-reading-toolbar, html.eclipse-changing body > header,
+  html.eclipse-changing .course {
+    transition: background-color .24s ease, border-color .24s ease, color .17s ease;
+  }
+}

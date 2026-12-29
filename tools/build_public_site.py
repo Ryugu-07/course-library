@@ -152,6 +152,10 @@ def main() -> int:
     shutil.rmtree(output, ignore_errors=True)
     output.mkdir()
     shutil.copy2(root / "index.html", output / "index.html")
+    # The landing page and all sidebar-based readers share one offline-capable switch.
+    (output / "course-shared").mkdir()
+    for asset in ("eclipse.js", "eclipse.css"):
+        shutil.copy2(root / "course-shared" / asset, output / "course-shared" / asset)
 
     for name in COURSES:
         destination = output / name / "site"

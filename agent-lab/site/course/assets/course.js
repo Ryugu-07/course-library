@@ -1,3 +1,11 @@
+// Resolve from this asset even on nested lessons. A standalone course retains its text switch.
+(function (source) {
+  var script = document.createElement("script");
+  script.src = new URL("../../../../course-shared/eclipse.js", source).href;
+  script.dataset.storage = "agentCourseTheme";
+  document.head.appendChild(script);
+})(document.currentScript.src);
+
 document.addEventListener("DOMContentLoaded", function () {
   setupTheme();
   setupSidebar();
@@ -10,6 +18,7 @@ function setupTheme() {
   var button = document.getElementById("theme-toggle");
   if (!button) return;
   button.addEventListener("click", function () {
+    if (button.classList.contains("eclipse")) return;
     var current = document.documentElement.getAttribute("data-theme");
     var next = current === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);

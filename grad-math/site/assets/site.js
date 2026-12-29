@@ -1,3 +1,10 @@
+// Resolve from this asset even on nested lessons. A standalone course retains its text switch.
+(function (source) {
+  var script = document.createElement("script");
+  script.src = new URL("../../../course-shared/eclipse.js", source).href;
+  document.head.appendChild(script);
+})(document.currentScript.src);
+
 // 数学渲染 + 主题切换 + 代码复制 + 移动端侧栏
 document.addEventListener("DOMContentLoaded", function () {
   // KaTeX: arithmatex(generic) 输出 \( \) 与 \[ \]
@@ -15,6 +22,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var toggle = document.getElementById("theme-toggle");
   if (toggle) {
     toggle.addEventListener("click", function () {
+      if (toggle.classList.contains("eclipse")) return;
       var cur = document.documentElement.getAttribute("data-theme");
       var next = cur === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);

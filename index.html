@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>理工课程资料库</title>
+  <link rel="stylesheet" id="eclipse-style" href="./course-shared/eclipse.css">
+  <script>
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("theme"); } catch {}
+      document.documentElement.dataset.theme = theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    })();
+  </script>
+  <script defer src="./course-shared/eclipse.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -13,6 +22,20 @@
       --surface: #ffffff;
       --canvas: #f5f7f8;
       --focus: #1663c7;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #e5e8ef;
+      --muted: #a7b3c3;
+      --line: #343b48;
+      --surface: #1b202a;
+      --canvas: #11151c;
+      --focus: #8bc6ff;
+    }
+
+    [data-theme="dark"] .course .open {
+      color: color-mix(in srgb, var(--accent) 37%, white);
     }
 
     * { box-sizing: border-box; }
@@ -26,6 +49,7 @@
     }
 
     header {
+      overflow: clip;
       border-bottom: 1px solid var(--line);
       background: var(--surface);
     }
@@ -46,6 +70,9 @@
     }
 
     .header-copy { min-width: 0; }
+    .header-actions { display: flex; align-items: center; gap: 26px; }
+    .header-actions #theme-toggle.eclipse { --orbit: 104px; }
+    .header-actions .collection-link { position: relative; z-index: 1; }
 
     .collection-link {
       display: inline-flex;
@@ -170,6 +197,8 @@
       .header-inner,
       main { width: min(100% - 28px, 1040px); }
       .header-row { display: grid; gap: 14px; }
+      .header-actions { justify-content: space-between; gap: 10px; }
+      .header-actions #theme-toggle.eclipse { --orbit: 90px; }
       .courses { grid-template-columns: 1fr; }
       .course { min-height: 154px; }
     }
@@ -183,7 +212,10 @@
           <h1>理工课程资料库</h1>
           <p class="intro">数学、科学、工程与计算课程；主题偏好和部分学习进度保存在当前浏览器中。</p>
         </div>
-        <a class="collection-link" href="./humanities/">前往文史哲分馆 →</a>
+        <div class="header-actions">
+          <a class="collection-link" href="./humanities/">前往文史哲分馆 →</a>
+          <button id="theme-toggle" type="button" aria-label="切换主题">☀ / ☾</button>
+        </div>
       </div>
     </div>
   </header>
