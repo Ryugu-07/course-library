@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一次成功修复，值得变成永久技能吗？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a aria-current="page" data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 19 章　/　评测与学习　·　自改进与技能评估</div>
+<h1>一次成功修复，值得变成永久技能吗？</h1><div class="lead"><p>两次点击都因为画面过期而失败。助手总结出“发现旧帧就暂停”。它学到了一条有用规则，但这条规则能覆盖下一种故障吗？</p></div>
+<p class="goal"><strong>本章学会</strong>　从重复错误里提炼一条候选规则，用独立样例判断是否应该采用。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">别只让出题人检查自己出的题</h2>
+<p>连续两次看错旧截图，助手提议“只要帧过期就停”。要是把那两张截图再交给它，当然容易证明新规则会停。更要紧的问题是，碰到新画面会怎样。</p>
+<p>先把来自同一任务的改写放在一边。给规则看一组未参与提议的记录，里面既有应该停下的旧画面，也有应该继续的正常画面。只看危险情况拦住了多少，会奖励一个什么也不做的助手。</p>
+<p>给每条记录附上人工期望的动作。把“本来该停却继续”和“本来该继续却停下”分开列，才知道应该补特征还是换规则。</p>
+
+
+<div class="quiz" data-answer="1" data-hint="别只让出题人检查自己出的题">
+<div class="kicker">轮到你判断</div><p>规则只在 stale 时停。一个 ambiguous 样例必须先询问人确认，规则会通过吗？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　不会，漏停了一条</button><button type="button" aria-pressed="false">B　会，旧帧都拦住了</button><button type="button" aria-pressed="false">C　直接把新样例删掉</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 A。</b>这条记录尚未被规则覆盖。把它作为反例保留下来，先找出什么条件能区分安全与不安全的模糊场景。</p></details></div>
+<div id="concept"><h3>把发现、选择和验收分开</h3>
+<p>先按任务族分组，留出未参与生成的样本。发现集里旧帧连续失败两次，产生一条候选。验证集测试正常情况的误停与危险情况的漏停。下一轮若根据验证集改了规则，它就已经成了开发数据，不能继续充当最后的证明。</p>
+<p>真正替换技能前，还需同预算比较旧版、检查权限差异、保存版本和提供回滚。可以先让新规则只记录决策，不控制真实动作。这里把“有潜力”表示为 candidate，程序没有自动启用行为。</p></div>
+<h3>回到实际系统</h3>
+<p>在 DSPy 的示例里找出程序、样例、评价函数分别由谁提供。回到第七讲，把“用户纠正了一次”拆成原始状态、动作、客观后果、用户修正。只有从被允许保留的记录中才能提议技能。</p>
+<p>用一个受限词表表示规则，输入是 stale、ambiguous 等已知标签，输出只是是否暂停。轨迹中的自然语言不能自行成为可执行命令。技能候选不会因为某次回复看起来好就获得新的权限。</p>
+<p class="ref"><a href="https://github.com/stanfordnlp/dspy/blob/5ba8e0d0872d00ed72242fee035034392b69fbeb/README.md">对照资料 ↗</a>　自改进与技能评估　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>给候选规则加一条独立反例。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="n">rule</span> <span class="o">=</span> <span class="n">propose</span><span class="p">([(</span><span class="s2">&quot;stale&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="p">[(</span><span class="s2">&quot;ok&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)])</span>
+<span class="k">return</span> <span class="n">audit_rule</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="p">[(</span><span class="s2">&quot;stale&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;ok&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;ambiguous&quot;</span><span class="p">,</span> <span class="n">b</span><span class="p">)])</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 19
+python3 mini201.py 19 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  &quot;candidate&quot;,
+  []
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  &quot;reject&quot;,
+  [
+    [
+      &quot;ambiguous&quot;,
+      true
+    ]
+  ]
+]</pre></div></div>
+<p>A 的留出样本中，旧帧需暂停，正常帧与可判定的模糊场景允许继续。B 只改变了第三条的人工判定，候选就被拒绝。试着加入目标唯一性字段，构造两条同为 ambiguous 却应采取相反动作的记录。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/stanfordnlp/dspy/blob/5ba8e0d0872d00ed72242fee035034392b69fbeb/dspy/teleprompt/bootstrap.py#L179-L216">stanfordnlp/dspy <span>↗</span></a><small>5ba8e0d08　·　L179–216</small><code>dspy/teleprompt/bootstrap.py</code></div>
+<p>跟进 <code>_bootstrap_one_example</code>，看 metric 是否拿到 trace，设了 metric_threshold 后 success 如何产生。DSPy 在这里筛选示范，课堂实现则从失败标签提取暂停规则。两者共用的思想是用独立标准筛选候选。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 19</code>。先读测试，补齐 <code>audit_rule</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 19</pre>
+<details><summary>先读本章测试 · test_19</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_19</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">propose</span><span class="p">([(</span><span class="s2">&quot;unknown&quot;</span><span class="p">,</span> <span class="kc">False</span><span class="p">)]</span> <span class="o">*</span> <span class="mi">3</span><span class="p">),</span> <span class="nb">set</span><span class="p">())</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">19</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">&quot;candidate&quot;</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="kc">True</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="s2">&quot;reject&quot;</span><span class="p">)</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>拿标签是否属于候选集合与预期布尔值比较，收集全部不一致记录。有错误返回 reject，全部通过才记为 candidate。</p></details>
+<details><summary>核对参考实现 · propose,audit_rule</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">propose</span><span class="p">(</span><span class="n">trace</span><span class="p">):</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="n">tag</span> <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">ok</span> <span class="ow">in</span> <span class="n">trace</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">ok</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">tag</span> <span class="k">for</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">errors</span> <span class="k">if</span> <span class="n">tag</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">&quot;stale&quot;</span><span class="p">,</span> <span class="s2">&quot;ambiguous&quot;</span><span class="p">}</span> <span class="ow">and</span> <span class="n">errors</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="n">tag</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">}</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">audit_rule</span><span class="p">(</span><span class="n">rule</span><span class="p">,</span> <span class="n">holdout</span><span class="p">):</span>
+    <span class="n">errors</span> <span class="o">=</span> <span class="p">[(</span><span class="n">tag</span><span class="p">,</span> <span class="n">stop</span><span class="p">)</span> <span class="k">for</span> <span class="n">tag</span><span class="p">,</span> <span class="n">stop</span> <span class="ow">in</span> <span class="n">holdout</span> <span class="k">if</span> <span class="p">(</span><span class="n">tag</span> <span class="ow">in</span> <span class="n">rule</span><span class="p">)</span> <span class="o">!=</span> <span class="n">stop</span><span class="p">]</span>
+    <span class="k">return</span> <span class="s2">&quot;reject&quot;</span> <span class="k">if</span> <span class="n">errors</span> <span class="k">else</span> <span class="s2">&quot;candidate&quot;</span><span class="p">,</span> <span class="n">errors</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>为何不能简单地把所有 ambiguous 都加入暂停集合？</p><details><summary>参考解析</summary><p>那会把能安全处理的模糊样例一起拦住。若现有特征无法区分两种情况，应增加有效观测、请求确认或承认覆盖有限。不要通过修改测试标签消除失败。</p></details>
+<div class="pager"><a href="18-faults.html">← 可靠性与故障注入</a><button type="button" data-done="19" aria-pressed="false">标记学完</button><a href="20-training.html">→ 模型与 Harness 协同</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

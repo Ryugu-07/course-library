@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>记住一次纠正，何时该忘？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a aria-current="page" data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 16 章　/　评测与学习　·　自适应记忆</div>
+<h1>记住一次纠正，何时该忘？</h1><div class="lead"><p>学生说“这份作业请给我 SVG”。下周他改做摄影练习，助手还在执意输出矢量文件。记忆准确复述了原话，却用错了范围。</p></div>
+<p class="goal"><strong>本章学会</strong>　处理一条带期限的用户纠正，防止旧偏好在新记录过期后复活。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">学生说“这周请给我矢量图”</h2>
+<p>上个月你记下学生常用 PNG，今天学生明确改口要 SVG。把这两次选择写在同一张卡上，修订号分别是 1 和 2。若旧设备过一会儿才把第一条同步过来，最后抵达的未必是最新偏好。</p>
+<p>把卡片放在“这个学生、输出格式”名下。先按修订号选新记录，再检查现在还在不在有效期内。到截止时刻，新记录过期。它不会自动授权我们把已经被纠正的旧偏好搬回来。</p>
+<p>程序里的 <code>None</code> 表示当前没有可用依据。问学生一次，往往比自信地恢复过时选择更合适。</p>
+
+
+<div class="quiz" data-answer="1" data-hint="学生说“这周请给我矢量图”">
+<div class="kicker">轮到你判断</div><p>版本 2 在时刻 10 到期，版本 1 原定时刻 20 到期。时刻 12 该用什么？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　先询问</button><button type="button" aria-pressed="false">B　沿用新值</button><button type="button" aria-pressed="false">C　退回旧值</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 A。</b>旧值已被新版取代。到期只改变当前记录是否可用，并不意味着撤销那次纠正。</p></details></div>
+<div id="concept"><h3>读取时也要作决定</h3>
+<p>键由用户作用域和偏好名共同组成。更高版本可以替换旧值，旧任务晚到不能覆盖新选择。过期后读取返回未知，系统重新询问。这里由同一权威分配版本，若多台设备各自从 1 开始计数，需要服务端修订号或明确的冲突合并。</p>
+<p>过期隐藏、物理删除、撤回同意是三种操作。课堂对象只实现读取失效。用户要求删除时，还需处理索引、摘要、缓存和备份策略，避免旧同步把内容重新带回来。</p></div>
+<h3>回到实际系统</h3>
+<p>从长期记忆文档中找 namespace 与 key。把同一句偏好分别存成一次任务约束、当前课程默认值、个人长期偏好。列出哪几种后续请求会读到它。写入前先区分用户明确表达、观察到的选择和系统推断。</p>
+<p>在一次纠正中保留来源、适用范围、版本和失效条件。对影响较大的推断先请人确认。训练样本、秘密和身份凭据不应随便进入偏好库。</p>
+<p class="ref"><a href="https://docs.langchain.com/oss/python/concepts/memory">对照资料 ↗</a>　自适应记忆　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>把读取时间推到失效边界。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="n">m</span> <span class="o">=</span> <span class="n">Memory</span><span class="p">()</span>
+<span class="n">m</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;format&quot;</span><span class="p">,</span> <span class="s2">&quot;SVG&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">&quot;user&quot;</span><span class="p">)</span>
+<span class="n">ok</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;format&quot;</span><span class="p">,</span> <span class="s2">&quot;PNG&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">&quot;old run&quot;</span><span class="p">)</span>
+<span class="k">return</span> <span class="n">ok</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;format&quot;</span><span class="p">,</span> <span class="mi">10</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="mi">9</span><span class="p">),</span> <span class="n">m</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="s2">&quot;format&quot;</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 16
+python3 mini201.py 16 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  false,
+  &quot;SVG&quot;,
+  null
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  false,
+  null,
+  null
+]</pre></div></div>
+<p>先写入版本 2 的 SVG，再投递更晚到达的版本 1 PNG。A 在时刻 9 仍读到 SVG。B 到 10 就返回 null。即使旧值的过期时间更晚，也不应自动恢复。另一个用户在两组中都读不到这条记忆。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/langchain-ai/langgraph/blob/0c679ad980faf1102a74e78e9ac975061f06debc/libs/checkpoint/langgraph/store/base/__init__.py#L431-L480">langchain-ai/langgraph <span>↗</span></a><small>0c679ad98　·　L431–480</small><code>libs/checkpoint/langgraph/store/base/__init__.py</code></div>
+<p>读 <code>PutOp</code> 的 namespace、key 和 value，找出删除的表示方法。命名空间能分组，本身没有校验调用者。把第 13 章的作用域检查画在存储层之前，尝试说出谁有权构造查询前缀。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 16</code>。先读测试，补齐 <code>Memory.read</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 16</pre>
+<details><summary>先读本章测试 · test_16</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_16</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">16</span><span class="p">),</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;SVG&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>用 scope 和 key 两个字段联合查询。找不到或 now 已达到 expires 时返回 None。留意存储元组里值和过期时间的位置。</p></details>
+<details><summary>核对参考实现 · Memory</summary><div class="codeblock"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Memory</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">put</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scope</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">revision</span><span class="p">,</span> <span class="n">expires</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+        <span class="n">old</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">scope</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">old</span> <span class="ow">and</span> <span class="n">revision</span> <span class="o">&lt;=</span> <span class="n">old</span><span class="p">[</span><span class="mi">0</span><span class="p">]:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">[</span><span class="n">scope</span><span class="p">,</span> <span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">revision</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">expires</span><span class="p">,</span> <span class="n">source</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">scope</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">scope</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">row</span> <span class="ow">and</span> <span class="n">now</span> <span class="o">&lt;</span> <span class="n">row</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">else</span> <span class="kc">None</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>一条出自历史推断的新记录，是否一定覆盖较早的用户明确偏好？</p><details><summary>参考解析</summary><p>版本只能比较同一可信来源下的先后。先按来源资格、任务范围决定候选集合，再比较版本。让推断成为待确认候选，保留撤销入口。</p></details>
+<div class="pager"><a href="15-context.html">← Context engineering</a><button type="button" data-done="16" aria-pressed="false">标记学完</button><a href="17-cost.html">→ Harness 优化</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

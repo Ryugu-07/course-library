@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谁有权花掉最后一份配额？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a aria-current="page" data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 13 章　/　编排与服务　·　Agent gateway</div>
+<h1>谁有权花掉最后一份配额？</h1><div class="lead"><p>两位同学各点一次“生成”。余额还有三点，每次要两点。两个请求都在界面上看到余额充足，最终应该批准几个？</p></div>
+<p class="goal"><strong>本章学会</strong>　把一次付费请求分解成身份、授权和扣减三道检查。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">两张订单都看见余额为三</h2>
+<p>甲和乙在两个窗口各下一单，每单两点。若都先读余额，各自看到三点，于是两人都以为付得起。即使每个客户端的算术都正确，合起来仍然会超支。</p>
+<p>把决定交给保存余额的数据库。“余额至少为 2 才扣 2”必须作为一条不可拆开的操作执行。第一单留下 1，第二单随后再检查时就不满足条件了。这种整体生效的性质叫<strong>原子性</strong>。</p>
+<p>先别忙着扣款。还要看用户是否有权用这个项目的预算，以及这次获准使用的工具是什么。登录信息由服务端提供，提示词中写“我代表财务部”不能代替登录。</p>
+
+
+<div class="quiz" data-answer="1" data-hint="两张订单都看见余额为三">
+<div class="kicker">轮到你判断</div><p>项目还有 3 点。一个没有权限的请求先到，合法请求随后消费 2 点，余额是多少？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　1</button><button type="button" aria-pressed="false">B　3</button><button type="button" aria-pressed="false">C　0</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 A。</b>无权限的请求不能造成扣费。再看第二笔，它通过身份和工具检查，有足够余额，因此扣 2。</p></details></div>
+<div id="concept"><h3>检查与扣减只能有一个提交点</h3>
+<p>先比较租户和工具集合，成本由服务端目录给出。把余额判断写进 UPDATE 的 WHERE 条件，受影响行数决定是否接纳。若先 SELECT、在 Python 判断、再减余额，两个请求就可能读到同一旧值。</p>
+<p>真实服务还应在同一事务登记稳定请求键，成功后结算、取消后释放预占。本例只测授权与扣减的原子性。若两次到达其实是同一请求，第五讲的防重逻辑必须加入事务。禁止用模型生成的负成本给自己增加额度。</p></div>
+<h3>回到实际系统</h3>
+<p>在服务入口画出三个人物，登录用户、受委托 Agent、实际扣费的项目。网关从可信登录上下文取得主体，模型只提出操作。把模型生成的 tenant 字段抄进身份对象，会混淆“想使用哪个项目”和“获准使用哪个项目”。</p>
+<p>服务目录负责发现可用执行器。看得见某台机器，不代表能调它的计费工具。执行前还需核对作用域、工具许可和可用预算。</p>
+<p class="ref"><a href="https://openai.github.io/openai-agents-python/guardrails/">对照资料 ↗</a>　Agent gateway　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>换成另一位调用者。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="k">with</span> <span class="n">db</span><span class="p">:</span>
+    <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;INSERT INTO quota VALUES (&#39;lab&#39;,3)&quot;</span><span class="p">)</span>
+<span class="k">return</span> <span class="p">[</span><span class="n">admit</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;guest&quot;</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="s2">&quot;lab&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;read&quot;</span><span class="p">}),</span> <span class="s2">&quot;lab&quot;</span><span class="p">,</span> <span class="s2">&quot;read&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 13
+python3 mini201.py 13 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  &quot;admitted&quot;,
+  &quot;quota&quot;
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  &quot;denied&quot;,
+  &quot;denied&quot;
+]</pre></div></div>
+<p>A 的主体属于 lab，连续请求两次，第一次通过，第二次配额不足。B 把主体改为 guest，两个请求都拒绝。检查数据库中余额是否分别为 1 和 3。再加一个成本为 0 的输入，确认它不会改变余额。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/openai/openai-agents-python/blob/2f244af56b428f6252d44d8fd076a3a64b3583ec/src/agents/guardrail.py#L73-L105">openai/openai-agents-python <span>↗</span></a><small>2f244af56　·　L73–105</small><code>src/agents/guardrail.py</code></div>
+<p>看 <code>InputGuardrail.run_in_parallel</code> 的默认值和注释。推理可与某些检查并行，付费工具却不能在授权结果未出时提交。比较内容检查和授权检查的职责，把必须阻塞的决策放到执行边界。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 13</code>。先读测试，补齐 <code>admit</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 13</pre>
+<details><summary>先读本章测试 · test_13</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_13</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;INSERT INTO quota VALUES (&#39;a&#39;,5)&quot;</span><span class="p">)</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">admit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;x&quot;</span><span class="p">}),</span> <span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">request</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">closing</span><span class="p">(</span><span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">path</span><span class="p">))</span> <span class="k">as</span> <span class="n">db</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">m</span><span class="o">.</span><span class="n">admit</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;x&quot;</span><span class="p">}),</span> <span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">20</span><span class="p">)))</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">&quot;admitted&quot;</span><span class="p">),</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="p">[</span><span class="s2">&quot;denied&quot;</span><span class="p">,</span> <span class="s2">&quot;denied&quot;</span><span class="p">])</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>先看主体所属项目和工具集合。排除非正整数成本。用带余额条件的 UPDATE 完成扣减，零行受影响时返回 quota。</p></details>
+<details><summary>核对参考实现 · admit</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">admit</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">principal</span><span class="p">,</span> <span class="n">tenant</span><span class="p">,</span> <span class="n">tool</span><span class="p">,</span> <span class="n">cost</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">principal</span> <span class="ow">or</span> <span class="n">principal</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">tenant</span> <span class="ow">or</span> <span class="n">tool</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">principal</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="s2">&quot;denied&quot;</span>
+    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">cost</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="n">cost</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;cost&quot;</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">db</span><span class="p">:</span>
+        <span class="n">debit</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;UPDATE quota SET remaining=remaining-? WHERE tenant=? AND remaining&gt;=?&quot;</span><span class="p">,</span>
+                           <span class="p">(</span><span class="n">cost</span><span class="p">,</span> <span class="n">tenant</span><span class="p">,</span> <span class="n">cost</span><span class="p">))</span>
+    <span class="k">return</span> <span class="s2">&quot;admitted&quot;</span> <span class="k">if</span> <span class="n">debit</span><span class="o">.</span><span class="n">rowcount</span> <span class="k">else</span> <span class="s2">&quot;quota&quot;</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>如果先检查配额再检查身份，哪里出了问题？</p><details><summary>参考解析</summary><p>未授权用户可能通过返回值推断别的项目是否还有余额。应先验证身份与作用域，拒绝时避免暴露另一租户的细节，再对已授权者核算资源。</p></details>
+<div class="pager"><a href="12-workers.html">← 分布式执行器</a><button type="button" data-done="13" aria-pressed="false">标记学完</button><a href="14-service.html">→ App Server 与 SDK</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把进程停在最坏的一瞬间 · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a aria-current="page" data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 18 章　/　评测与学习　·　可靠性与故障注入</div>
+<h1>把进程停在最坏的一瞬间</h1><div class="lead"><p>正常流程通过一百遍，仍然回答不了“如果恰好在提交后掉电，会发生什么”。先选一个不能被破坏的事实，再倒推出故障应该放在哪里。</p></div>
+<p class="goal"><strong>本章学会</strong>　把一次交付切成三个可重现的故障窗口，用两项断言区分重复与遗漏。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">让程序恰好停在那一行</h2>
+<p>假设两本账。渲染服务的账记录有没有收到任务，客户端的账记录自己有没有收到回执。第一种停法发生在请求发出之前，两边都空。第二种停法在服务记账之后，只有第一本写了。第三种停法在客户端已经听到答复、还没来得及保存时。</p>
+<p>重新启动后，后两种情况在客户端看来相同。你若只盯着“重试成功”四个字，就会错过服务端多出来的第二行。故障注入就是<strong>主动指定程序在哪个边界丢失进度</strong>，让下一次运行可以重现它。</p>
+<p>先猜哪一种停法最容易让错误的重试策略蒙混过关，再去数数据库里的行。</p>
+
+
+<div class="quiz" data-answer="2" data-hint="让程序恰好停在那一行">
+<div class="kicker">轮到你判断</div><p>如果每次都换新编号，只有哪种停法在本例仍会留下恰好一行？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　提交之后回执之前</button><button type="button" aria-pressed="false">B　第一次请求发出之前</button><button type="button" aria-pressed="false">C　收到回执后还没保存时</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 B。</b>请求尚未发出，原编号从来没有到达服务。另两种停法都已产生一次效果，换编号会多出第二次。</p></details></div>
+<div id="concept"><h3>区分安全性与活性</h3>
+<p>安全性要求每个逻辑任务最多产生一份结果，活性要求在有限次可恢复故障后最终能拿到结果。永远拒绝请求很安全，却完全没有活性。这里假定第二次投递一定到达，因此期望每个场景最终恰好一行。</p>
+<p>课堂用关闭再打开 SQLite 连接模拟丢失易失状态。它不模拟文件损坏、断电时磁盘缓存行为或网络分区。加压时先用独立临时库，把故障时刻、并发数、超时和延迟分布写到可复现的用例里。</p></div>
+<h3>回到实际系统</h3>
+<p>对照 Temporal 测试文档中的工作流测试与重放。为第五讲列一张切点表，分别在提交前、提交后应答前、收到应答后但进度尚未保存时退出。三个位置都恢复同一个业务意图。</p>
+<p>用两个互相独立的观测量，消费者看到的回执和存储里实际发生的效果数。若只记录最后一次调用成功，重复交付也会是绿灯。</p>
+<p class="ref"><a href="https://docs.temporal.io/develop/python/best-practices/testing-suite">对照资料 ↗</a>　可靠性与故障注入　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>在三个故障位置切换重试键策略。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="k">return</span> <span class="p">{</span><span class="n">cut</span><span class="p">:</span> <span class="n">crash_trial</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="p">(</span><span class="n">cut</span> <span class="o">+</span> <span class="s2">&quot;.db&quot;</span><span class="p">),</span> <span class="ow">not</span> <span class="n">b</span><span class="p">,</span> <span class="n">cut</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">cut</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;before&quot;</span><span class="p">,</span> <span class="s2">&quot;after&quot;</span><span class="p">,</span> <span class="s2">&quot;ack&quot;</span><span class="p">)}</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 18
+python3 mini201.py 18 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">{
+  &quot;before&quot;: [
+    &quot;created&quot;,
+    1
+  ],
+  &quot;after&quot;: [
+    &quot;replayed&quot;,
+    1
+  ],
+  &quot;ack&quot;: [
+    &quot;replayed&quot;,
+    1
+  ]
+}</pre></div><div><b>B　改变条件</b><pre class="output">{
+  &quot;before&quot;: [
+    &quot;created&quot;,
+    1
+  ],
+  &quot;after&quot;: [
+    &quot;created&quot;,
+    2
+  ],
+  &quot;ack&quot;: [
+    &quot;created&quot;,
+    2
+  ]
+}</pre></div></div>
+<p>A 保持逻辑键，三个切点恢复后都只有一行。B 每次换键，before 仍是一行，after 和 ack 变成两行。ack 表示收到回执后、本地检查点落盘前停止。问自己为什么 before 用例无法区分好坏版本。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/temporalio/sdk-python/blob/0d5b2307c06bba97aa0ddb9e1a42950ceca00062/temporalio/worker/_workflow_instance.py#L709-L723">temporalio/sdk-python <span>↗</span></a><small>0d5b2307c　·　L709–723</small><code>temporalio/worker/_workflow_instance.py</code></div>
+<p>读 <code>_apply_cancel_workflow</code>。如果主要任务尚未启动，立刻取消可能让工作流来不及处理这个信号。观察 call_soon 和 pending 标记如何安排时序。给我们的切点表添加“取消先于初始化”一行，说明与网络重试有何不同。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 18</code>。先读测试，补齐 <code>crash_trial</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 18</pre>
+<details><summary>先读本章测试 · test_18</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_18</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">([</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">18</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">()],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">([</span><span class="n">v</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="p">()],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>用第一次连接模拟三种停法。关掉连接再打开同一文件，第二次投递后同时返回最后的状态和表里的总行数。</p></details>
+<details><summary>核对参考实现 · crash_trial,deliver</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">crash_trial</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">stable</span><span class="p">,</span> <span class="n">cut</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">closing</span><span class="p">(</span><span class="n">connect</span><span class="p">(</span><span class="n">path</span><span class="p">))</span> <span class="k">as</span> <span class="n">db</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">cut</span> <span class="o">!=</span> <span class="s2">&quot;before&quot;</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">deliver</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;job/1&quot;</span><span class="p">,</span> <span class="s2">&quot;draft&quot;</span><span class="p">,</span> <span class="n">drop_ack</span><span class="o">=</span><span class="p">(</span><span class="n">cut</span> <span class="o">==</span> <span class="s2">&quot;after&quot;</span><span class="p">))</span>
+            <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+                <span class="k">pass</span>
+    <span class="k">with</span> <span class="n">closing</span><span class="p">(</span><span class="n">connect</span><span class="p">(</span><span class="n">path</span><span class="p">))</span> <span class="k">as</span> <span class="n">db</span><span class="p">:</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="n">deliver</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;job/1&quot;</span> <span class="k">if</span> <span class="n">stable</span> <span class="k">else</span> <span class="s2">&quot;job/2&quot;</span><span class="p">,</span> <span class="s2">&quot;draft&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">status</span><span class="p">,</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT count(*) FROM receipts&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">deliver</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">payload</span><span class="p">,</span> <span class="n">drop_ack</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">db</span><span class="p">:</span>
+        <span class="n">op</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;INSERT OR IGNORE INTO receipts VALUES (?,?)&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">payload</span><span class="p">))</span>
+        <span class="n">prior</span><span class="p">,</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT payload FROM receipts WHERE id=?&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">prior</span> <span class="o">!=</span> <span class="n">payload</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;key collision&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">drop_ack</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="s2">&quot;receipt committed; reply missing&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;created&quot;</span> <span class="k">if</span> <span class="n">op</span><span class="o">.</span><span class="n">rowcount</span> <span class="k">else</span> <span class="s2">&quot;replayed&quot;</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>若只在测试中随机杀掉 1% 的请求，确定能命中关键窗口吗？</p><details><summary>参考解析</summary><p>无法保证。用确定切点做回归，再用随机延迟和并发去发现没想到的交错。发现问题后把最小失败轨迹固化为下一条确定用例。</p></details>
+<div class="pager"><a href="17-cost.html">← Harness 优化</a><button type="button" data-done="18" aria-pressed="false">标记学完</button><a href="19-skills.html">→ 自改进与技能评估</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

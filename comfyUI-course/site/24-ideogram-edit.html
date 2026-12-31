@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideogram 4.6 与精细编辑 · 从噪声到图像</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261231">
+<link rel="stylesheet" href="assets/pygments.css">
+<script>
+(function() {
+  var t = localStorage.getItem('theme');
+  if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+</head>
+<body>
+<button id="sidebar-toggle" aria-label="目录">☰</button>
+<nav id="sidebar">
+  <div class="site-head">
+    <a class="site-title" href="index.html">从噪声到图像</a>
+    <div class="site-subtitle">生图模型原理与 ComfyUI 实战</div>
+  </div>
+  <div class="nav-part"><div class="nav-part-title">课程导览</div><ul><li><a href="index.html">00 · 导览：你的机器现状与路线图</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">上篇 · 原理（为什么这样设计）</div><ul><li><a href="01-generative-models.html">01 · 生成模型：学分布与采样</a></li><li><a href="02-ddpm.html">02 · 扩散模型 I：DDPM 全推导</a></li><li><a href="03-samplers-cfg.html">03 · 扩散模型 II：采样器与 CFG</a></li><li><a href="04-architecture.html">04 · 潜空间与整机架构</a></li><li><a href="05-control-math.html">05 · 控制与定制：LoRA / ControlNet / IP-Adapter</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">下篇 · ComfyUI 实战（E:\AI 实机）</div><ul><li><a href="06-your-machine.html">06 · 你的这台机器与这套安装</a></li><li><a href="07-first-workflow.html">07 · 节点=原理的落地：逐节点拆解</a></li><li><a href="08-parameters.html">08 · 参数手册：钉死变量再调参</a></li><li><a href="09-img2img-inpaint.html">09 · 图生图与局部重绘</a></li><li><a href="10-model-ecosystem.html">10 · 模型生态：选型与下载清单</a></li><li><a href="11-lora-practice.html">11 · LoRA 实战</a></li><li><a href="12-controlnet-practice.html">12 · ControlNet 实战</a></li><li><a href="13-ipadapter-consistency.html">13 · IP-Adapter 与角色一致性</a></li><li><a href="14-upscale-detail.html">14 · 放大与精修流水线</a></li><li><a href="15-engineering.html">15 · 工程化与排障</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">拓展篇 · AIGC 全景</div><ul><li><a href="16-aigc-map.html">16 · AIGC 全景地图与四步框架</a></li><li><a href="17-video-principles.html">17 · 视频生成 I：原理</a></li><li><a href="18-video-practice.html">18 · 视频生成 II：16GB 实机实战</a></li><li><a href="19-speech-generation.html">19 · 语音生成：TTS 与声音克隆</a></li><li><a href="20-music-audio.html">20 · 音乐与音效生成</a></li><li><a href="21-3d-avatar-pipeline.html">21 · 3D、数字人与全本地流水线</a></li><li><a href="22-minimax-h3.html">22 · MiniMax H3：全模态声画工作流</a></li><li><a href="23-qwen-image-2-1.html">23 · Qwen-Image 2.1：生成、编辑与透明图</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">精细编辑与采样加速</div><ul><li class="active"><a href="24-ideogram-edit.html">24 · Ideogram 4.6 与精细编辑</a></li><li><a href="25-forecast-cache.html">25 · ForecastCache 与视频验收</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">工作流实验室</div><ul><li><a href="workflows.html">工作流包使用说明（wf01–wf07）</a></li></ul></div>
+  <div class="sidebar-foot">
+    <button id="theme-toggle">☀ / ☾</button>
+    <div class="build-time">构建于 2026-12-31 16:46</div>
+  </div>
+</nav>
+<main id="content">
+<article>
+<details class="page-toc"><summary>本讲目录</summary><div class="toc">
+<ul>
+<li><a href="#1">1 先当审稿人，再当生成者</a></li>
+<li><a href="#2">2 先理解这套模型看到什么</a></li>
+<li><a href="#3">3 沿着原生模板接一次线</a><ul>
+<li><a href="#_1">第一步 先查组件，再放入素材</a></li>
+<li><a href="#_2">第二步 沿两根文本线走</a></li>
+<li><a href="#_3">第三步 控制采样的随机性</a></li>
+<li><a href="#_4">第四步 保留两张中间图</a></li>
+</ul>
+</li>
+<li><a href="#4">4 让两张结果告诉你该改哪里</a></li>
+<li><a href="#5">5 交付一次可复查的编辑</a></li>
+</ul>
+</div>
+</details>
+<h1 id="24">第 24 讲 · 只改海报上的日期<a class="headerlink" href="#24" title="Permanent link"></a></h1>
+<blockquote>
+<p>海报已经定稿，展期从 12 月 18 日改到 28 日。生成器把日期改对了，右上角的标志也悄悄往左挪了。另一张图几乎与原图相同，日期却还是 18 日。你会交哪一张？</p>
+</blockquote>
+<p>先修<a href="09-img2img-inpaint.html">图生图与局部重绘</a>和<a href="23-qwen-image-2-1.html">第 23 讲的参考图条件</a>。先用网页完成一轮验收。安装了相应模型的读者，再把同一套题带到 ComfyUI。目标是能指出一次编辑的错误最早出现在哪里。</p>
+<h2 id="1">1　先当审稿人，再当生成者<a class="headerlink" href="#1" title="Permanent link"></a></h2>
+<p>这张合成海报只允许修改右下方的日期。固定票面外框、标志中心和主标题。切换几种候选，把图中的分界线从左向右拖过标志，再拖过日期。试着先看图，再展开测量结果。</p>
+<div data-edit-lab="poster" class="edit-lab">纸笔版。候选甲保留 18 日，标志没动。乙写成 28 日，标志移动 12 像素。丙写成 28 日，标志位置不变。若位移上限是 2 像素，仅丙通过两项检查。</div>
+
+<p>如果把保留度单独当成绩，直接复制原图就能拿满分。相反，只检查是否出现“28”，模型在角落加个 28、同时保留原来的 18 也可能蒙混过关。因此第一项检查必须绑定<strong>正确位置、完整内容、旧字已消失</strong>。</p>
+<p>对这份练习，我们规定原尺寸下标志中心位移不超过 2 像素。这个标准只适用于这份海报。比较不同分辨率时，应把位移除以图宽或回到同一画布后测量。读者看到的网页缩放不改变原稿的坐标。</p>
+<h2 id="2">2　先理解这套模型看到什么<a class="headerlink" href="#2" title="Permanent link"></a></h2>
+<p>把一张图片压进潜空间后，生成器会处理一系列图像词元。按 <a href="https://ideogram.ai/models/4.6-dev/">Ideogram 4.6 Dev 的结构说明</a>，文字、参考图和待生成图像的词元进入同一序列，经过 34 层处理。参考图给出“原来的样子”，文字规定要变更的关系，输出部分从噪声出发，沿学到的流逐步变化。</p>
+<p>想象把“日期”“18”“28”和海报上几个相邻小块放在工作台上。每一层都可以更新它们之间的关联。<strong>允许参考图参与计算，并没有给图上任意一个像素加锁。</strong> 因而有两个不同的控制点。</p>
+<ul>
+<li>采样前说明改什么、以哪张图为准。参考图换序可能改变任务。</li>
+<li>解码后比较原图和结果，把没有必要变化的区域恢复。此时要防止同时抹掉真正希望保留的修改。</li>
+</ul>
+<p>这套默认流程使用 12 步且不做传统的正负条件 CFG。回看<a href="03-samplers-cfg.html">采样与引导</a>时，注意 BasicGuider 仍会传入条件。无 CFG 仍然可以有文字与图像条件。</p>
+<h2 id="3">3　沿着原生模板接一次线<a class="headerlink" href="#3" title="Permanent link"></a></h2>
+<p>打开<a href="https://github.com/Comfy-Org/workflow_templates/blob/0b7d926a3ea5e40a26e930dae06813d79c572b45/templates/image_ideogram_4_6_image_edit.json">固定版本的编辑模板 JSON</a>，从 GitHub 下载原文件再拖入 ComfyUI。也可从本机模板库选对应的原生图像编辑模板。名称带 API 的模板走托管路径，本讲沿本地模板。下面的数字是这份 JSON 的节点 ID，节点显示名与版本可能有差别。</p>
+<h3 id="_1">第一步　先查组件，再放入素材<a class="headerlink" href="#_1" title="Permanent link"></a></h3>
+<p>节点 1、2、3 分别加载生成模型、Qwen3-VL 8B 文本编码器和 FLUX.2 VAE。此快照选择的生成模型文件为 <code>ideogram_4.6_int8_convrot.safetensors</code>，编码器类型为 <code>ideogram4</code>。可以换精度的前提是加载器与格式匹配。用自己的海报替换节点 55 的示例文件。节点 56 对齐 32 的倍数，60 读取尺寸。先用 1024 × 1024 原图减少对齐带来的干扰。</p>
+<h3 id="_2">第二步　沿两根文本线走<a class="headerlink" href="#_2" title="Permanent link"></a></h3>
+<p>从节点 2 的输出开始追线。第一支经过节点 4 的 Magic Prompt LoRA，到节点 7。它读取图和指令，写出结构化描述。节点 52 可以预览。第二支把原始编码器交给节点 9，负责把最后选中的文本编码。<strong>把 LoRA 也接到第二支，会同时改变两项条件，让排查失去对照。</strong></p>
+<p>节点 8 可在原指令和改写结果间切换。先输入“把右下角日期从 12.18 改成 12.28，其他文字和图形保持原样”。检查预览里有没有把数字重写错。若在这里已经看到错误，先修描述再采样。</p>
+<h3 id="_3">第三步　控制采样的随机性<a class="headerlink" href="#_3" title="Permanent link"></a></h3>
+<p>节点 59 把参考图条件送向引导与采样。第一张是待编辑图。先只用一张，再试加风格参考。节点 15 的这份调度设定是 12 步、mu 1.25、std 2.25、alpha 0.25，节点 10 选择 Euler。节点 11 的噪声种子在这个模板中默认会随机变化，做成对实验前改为固定，同时记录节点 7 的独立种子。具体设置见 <a href="https://blog.comfy.org/p/ideogram-46-open-weights-are-now">ComfyUI 接入说明</a>。</p>
+<h3 id="_4">第四步　保留两张中间图<a class="headerlink" href="#_4" title="Permanent link"></a></h3>
+<p>节点 13 的采样结果经 14 解码。先从 14 分一条线到独立预览或保存节点，保留未经恢复的版本。61 的 Snapback 比较编辑结果与原参考图，在变化边缘混合并做颜色匹配，18 保存最终结果。若使用可选遮罩，遮住的是<strong>必须保留编辑结果</strong>的区域。请用小图测试遮罩方向，别照搬别的重绘节点的经验。</p>
+<h2 id="4">4　让两张结果告诉你该改哪里<a class="headerlink" href="#4" title="Permanent link"></a></h2>
+<table>
+<thead>
+<tr>
+<th>解码后</th>
+<th>恢复后</th>
+<th>下一项只改什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>两张日期都错</td>
+<td>仍然错</td>
+<td>先看改写文本、目标位置、参考图排序</td>
+</tr>
+<tr>
+<td>日期正确，标志漂移</td>
+<td>日期退回 18</td>
+<td>检查恢复区域和遮罩方向</td>
+</tr>
+<tr>
+<td>日期正确，标志漂移</td>
+<td>两项通过</td>
+<td>放大检查字边、重影和拼接色差</td>
+</tr>
+</tbody>
+</table>
+<p>将原图和结果对齐到相同像素网格。定义可改区域为 <span class="arithmatex">\(M\)</span>，在其外部按每个像素三个通道平均绝对差。若通道已归一到 0 至 1，可以写成</p>
+<div class="arithmatex">\[
+D_{\rm keep}=\frac{\sum_{p\notin M}\sum_{c=1}^3|I'_{pc}-I_{pc}|}{3|\Omega\setminus M|}.
+\]</div>
+<p>这里 <span class="arithmatex">\(\Omega\)</span> 是整张画布。若整张图都被遮住，这一项无法计算。只剩四个背景像素时，若 12 个通道的绝对差合计 0.24，平均值为 0.02。小的全局均值仍可能掩盖一个错误标志，重要局部另设独立检查。上方网页只测日期与几何位移，不模拟真实模型或计算真实图像保真度。</p>
+<h2 id="5">5　交付一次可复查的编辑<a class="headerlink" href="#5" title="Permanent link"></a></h2>
+<p>固定一组种子，做两次采样，一次直接使用原指令，一次启用改写。每次保留解码前后可追溯的配置，分别保存解码图和 Snapback 图，共四张。逐项记录日期、标志位移、非目标差异、耗时和峰值显存。再换两组种子，找出至少一个失败样本，指出是在哪一步发现的。</p>
+<details>
+<summary>自测 · 两轮改稿，哪张图应该做第二轮的原图？</summary>
+<p>第二轮要在新日期上继续换标题，通常把已验收的第一轮图作为编辑输入。仍需保留最初源文件，第二轮既查新标题和新日期，也把不许改动的标志与最初原稿比较。只和上一轮比较，会放过每轮移动一点的累计漂移。</p>
+</details>
+<p><strong>版本核读 · 2026-12-31</strong>　核对了<a href="https://huggingface.co/ideogram-ai/Ideogram-4.6-dev">模型卡</a>、官方说明和上述模板的节点与连线。权重、托管服务与素材授权分别核对。未在课程旧机器上运行本模型，文件下载大小不能直接当作显存要求。下一步做<a href="25-forecast-cache.html">第 25 讲的加速实验</a>。</p>
+</article>
+<footer class="pager">
+  <a class="pager-slot prev" href="23-qwen-image-2-1.html"><span class="pager-label">上一讲</span>23 · Qwen-Image 2.1：生成、编辑与透明图</a>
+  <a class="pager-slot next" href="25-forecast-cache.html"><span class="pager-label">下一讲</span>25 · ForecastCache 与视频验收</a>
+</footer>
+</main>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/auto-render.min.js"></script>
+<script defer src="assets/ecosystem-labs.js"></script><script defer src="assets/edit-labs.js"></script>
+<script defer src="assets/site.js"></script>
+</body>
+</html>

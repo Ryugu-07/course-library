@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>替助手验收一次 · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside><article>
+<div class="kicker">入门课　/　约 5 分钟　·　先在网页里试</div>
+<h1>你会让这个助手下班吗？</h1>
+<p>第一次来，先不用装 Python。接下来你只负责决定一件事，桌上这份补丁能不能交付。约五分钟后，你会读懂最常见的三种运行记录，也能解释为什么一次成功的测试还不够。</p>
+<h2>1　你接手了一个很小的任务</h2>
+<p>同事给你一段程序。输入 3，程序返回 4。需求是“把输入加 2”，所以正确结果应该是 5。你允许助手修改一个文件，交付前有两个条件。</p>
+<ul>
+<li><strong>范围通过</strong>　它只改了允许改的文件。在日志里这项叫 <code>diff</code>。</li>
+<li><strong>测试通过</strong>　它对最终版程序跑过规定的样例，结果正确。在日志里这项叫 <code>test</code>。</li>
+</ul>
+<p>助手会选择下一步要做什么。真正负责保存记录、执行检查和决定是否停止的外围程序，就叫 <strong>Harness</strong>。接下来你亲自替它值一班。</p>
+<h2>2　读完三行，替程序作决定</h2>
+<p>把每一行看成刚刚发生的事。文件每改一次，版本号就往前走一格。先读行首的版本号，再看右边的结果。点一次你认为合适的操作，看看下一条记录会怎样变化。</p>
+
+<div class="simulation" id="replay">
+<label>这次模拟的重测结果<select><option value="ok">通过</option><option value="fail">失败</option></select></label>
+<ol></ol><b class="balance"></b>
+<div class="decisions"><button data-choice="finish">交付</button><button data-choice="test">重测当前版</button><button data-choice="stop">报告阻塞</button></div>
+<p role="status"></p><button data-reset>重新开始 ↺</button></div>
+<details>
+<summary>纸笔版与完整解析</summary>
+<p>第一行，第 1 版通过测试。第二行，助手又把文件修改成第 2 版。第三行，第 2 版范围通过。此时缺少第 2 版测试，应当只重测。若结果通过，两项都齐，可以结束。若测试失败且没有修复预算，就保留失败记录，交给人处理。</p>
+<p>这里刻意安排了“改完又改”。手边有一张绿色测试单，只能证明那次运行过的文件通过了检查。</p>
+</details>
+<h2>3　把判断翻译成一个函数</h2>
+<p>上一段里，你其实已经当了一遍验收器。现在把你判断时需要的东西写下来。要检查哪几项，用的是哪个版本，手里已有哪几张记录，预算还够不够。程序把这四个输入交给 <code>verdict</code>，这个词就是“判定结果”。</p>
+<pre><code>verdict({&quot;diff&quot;, &quot;test&quot;}, 2, [(&quot;test&quot;, 1, True), (&quot;diff&quot;, 2, True)], 1)
+</code></pre>
+<p>从左边读，花括号里的两项都要满足。接下来的 2 是作品当前版本。中括号里是按时间排列的两张记录，True 表示通过。最后的 1 表示还能做一次工作。判断结果是 <code>("active", ["test"])</code>，意思是“继续，下一步补测试”。</p>
+<p>这里先记住三个出口。</p>
+<table>
+<thead>
+<tr>
+<th>结果</th>
+<th>用自己的话读</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>active</td>
+<td>还差证据，而且有资源</td>
+<td>补齐缺项</td>
+</tr>
+<tr>
+<td>verified</td>
+<td>当前版本已经通过</td>
+<td>保存结果，结束</td>
+</tr>
+<tr>
+<td>blocked</td>
+<td>还有缺项，却没有资源</td>
+<td>保留现场并说明原因</td>
+</tr>
+</tbody>
+</table>
+<h2>4　第一次学到哪里就够了？</h2>
+<p><strong>先走概念路线。</strong> 进入<a href="01-goals.html">第 01 章</a>，在纸上给第 5 版填两张检查单，做完判断题。再去<a href="05-durable.html">第 05 章</a>看看结果已经生成、请求却超时的情形。能说出“该信哪份证据”和“重试要保留哪个编号”，第一轮就有收获。</p>
+<p><strong>想亲手编程。</strong> 电脑上需要 Python 3.11 或更新版本。下载<a href="agent201-lab.zip">练习包</a>，完整解压到新文件夹。在文件夹里打开终端，先执行下面两条。Windows 可把 python3 换成 py。</p>
+<pre><code>python3 --version
+python3 mini201.py 1
+</code></pre>
+<p>第二条返回的第一项应是 <code>"active"</code>，下一项含 <code>"test"</code>。再执行 <code>python3 mini201.py 1 --change</code>，这次应看到 <code>"verified"</code> 和空列表。到这里你已经成功运行了参考程序。</p>
+<p>接着运行 <code>python3 practice.py 1</code>。若看到 <code>NotImplementedError: LAB 01</code>，说明练习入口正常，轮到你写第一段代码。编辑 <code>student201.py</code>，只替换 LAB 01 下的占位异常。第 01 章有分步提示、完整答案和测试。看到 <code>OK</code> 后，再试着让一个刚通过的版本重新失败。</p>
+<details>
+<summary>找不到文件、命令或输出时</summary>
+<ul>
+<li>找不到 python3，Windows 先试 <code>py --version</code>。若版本低于 3.11，需要换解释器。网页练习仍然可用。</li>
+<li>报错找不到 mini201.py，检查终端当前目录中是否同时有 mini201.py、student201.py 和 practice.py。不要在压缩包预览窗口内运行。</li>
+<li>在 <code>&gt;&gt;&gt;</code> 后输入命令看到语法错误，先用 <code>exit()</code> 退出 Python 交互环境，回到系统终端。</li>
+<li>改了代码却一直看到原结果，确认你执行的是 <code>practice.py 1</code> 或 <code>student201.py 1</code>。<code>mini201.py</code> 始终是参考程序。</li>
+</ul>
+</details>
+<p><strong>之后怎样衔接项目？</strong> 做完 01、02、03、05 可以把自己的代码装进 <a href="projects.html">Mini Codex 2.0</a>。它会真的在练习目录中改一份文件，暂停后还能继续。原版 101 的源码与命令执行入口留给进阶对照，入门练习不需要密钥或联网。</p>
+<div class="pager"><a href="index.html">← 课程目录</a><a class="primary" href="01-goals.html">开始第 01 章 →</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

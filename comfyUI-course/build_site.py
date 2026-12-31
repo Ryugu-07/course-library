@@ -57,6 +57,10 @@ COURSE = [
         ("22-minimax-h3.md", "22 · MiniMax H3：全模态声画工作流"),
         ("23-qwen-image-2-1.md", "23 · Qwen-Image 2.1：生成、编辑与透明图"),
     ]),
+    ("精细编辑与采样加速", [
+        ("24-ideogram-edit.md", "24 · Ideogram 4.6 与精细编辑"),
+        ("25-forecast-cache.md", "25 · ForecastCache 与视频验收"),
+    ]),
     ("工作流实验室", [
         ("workflows.md", "工作流包使用说明（wf01–wf07）"),
     ]),
@@ -80,7 +84,7 @@ PAGE_TMPL = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · {site_title}</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=20260802">
+<link rel="stylesheet" href="assets/style.css?v=20261231">
 <link rel="stylesheet" href="assets/pygments.css">
 <script>
 (function() {{
@@ -115,7 +119,7 @@ PAGE_TMPL = """<!DOCTYPE html>
 </main>
 <script defer src="assets/katex/katex.min.js"></script>
 <script defer src="assets/katex/auto-render.min.js"></script>
-<script defer src="assets/ecosystem-labs.js"></script>
+<script defer src="assets/ecosystem-labs.js"></script>{edit_tools}
 <script defer src="assets/site.js"></script>
 </body>
 </html>
@@ -171,6 +175,7 @@ def render_page(md_name, nav_title, prev_item, next_item, build_time):
     return PAGE_TMPL.format(
         title=html.escape(title), site_title=SITE_TITLE, site_subtitle=SITE_SUBTITLE,
         nav=build_nav(html_name(md_name)), toc_block=toc_block, body=body,
+        edit_tools='<script defer src="assets/edit-labs.js"></script>' if "data-edit-lab" in src else "",
         prev_link=pager(prev_item, "上一讲", "prev"),
         next_link=pager(next_item, "下一讲", "next"),
         build_time=build_time,
@@ -189,7 +194,7 @@ def write_pygments_css():
 def main():
     SITE.mkdir(parents=True, exist_ok=True)
     (SITE / "assets").mkdir(exist_ok=True)
-    for asset in ["style.css", "site.js", "ecosystem-labs.js"]:
+    for asset in ["style.css", "site.js", "ecosystem-labs.js", "edit-labs.js"]:
         src = ROOT / "tools" / asset
         if src.exists():
             shutil.copy(src, SITE / "assets" / asset)

@@ -11,6 +11,7 @@ import sys
 
 
 BUILDERS = {
+    "agent-systems": "agent-systems/build_site.py",
     "agent-lab": "agent-lab/course/build_course.py",
     "ai-course": "ai-course/build_site.py",
     "auto-course": "auto-course/build_site.py",

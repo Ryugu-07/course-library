@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>为什么只加一把工具，缓存就掉了？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a aria-current="page" data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 15 章　/　评测与学习　·　Context engineering</div>
+<h1>为什么只加一把工具，缓存就掉了？</h1><div class="lead"><p>一份长资料占了几万词元，每轮只问一句。新加图片编辑工具后，资料明明没变，缓存命中却少了。缓存究竟在比什么？</p></div>
+<p class="goal"><strong>本章学会</strong>　计算最长公共前缀，判断一次工具变更会影响多长的缓存。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">两条请求从头一起读</h2>
+<p>昨天的请求依次放入规则、工具表、长资料、问题一。今天只把最后一句改成问题二。两行文字从左到右比较，前三块一直相同，第一次分歧在第四块。前三块就叫<strong>公共前缀</strong>。</p>
+<p>现在把图像工具插进第二块。再从头比较，只剩规则相同。虽然长资料原封未动，但在新请求里它已经看过一套不同的工具说明。对于依赖前文的网络，资料各位置的表示都可能随之变化。</p>
+<p>因此不能把请求拆成几个互不相干的文件名来算命中。可以把四块各画成一格，一旦遇到不同就停笔。</p>
+<div class="simulation" data-sim="15"></div>
+
+<div class="quiz" data-answer="3" data-hint="两条请求从头一起读">
+<div class="kicker">轮到你判断</div><p>只改第一块，后面三块完全相同。按本章规则还能直接复用几块？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　三块</button><button type="button" aria-pressed="false">B　一块</button><button type="button" aria-pressed="false">C　零块</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 C。</b>前缀必须从头连续匹配。第一块已经不同，后面相同也不再计入。这里没有模拟服务商自己的最小块长。</p></details></div>
+<div id="concept"><h3>相同的后缀不能补回断掉的前缀</h3>
+<p>上一轮有四个块，依次是规则、工具表、资料、问题。只换最后的问题，公共前缀长为三。若工具表的第二项变化，后面的资料即使字节相同也已经离开连续公共前缀。</p>
+<p>把稳定且合规的共享内容放在前面，变量靠后。高权限限制必须仍在正确的指令层。不能为追求命中把不同用户的私有上下文混在一起。示范中的块等长，实际服务还要按 tokenizer 和缓存粒度核算。</p></div>
+<h3>回到实际系统</h3>
+<p>查官方前缀缓存文档，圈出精确前缀相同这一条件。再看 <a href="https://developers.openai.com/api/docs/guides/tools-tool-search">Tool search</a> 的延迟加载方式。工具目录可以先提供索引，命中时再提交完整说明。少放工具能节省上下文，也可能让必要工具更难被找到。</p>
+<p>先记录输入总量、命中的输入量、工具发现失败率和首次有效动作耗时。模型、端点、缓存保留、最小长度和并发都会影响观察结果，测试时保持一致。</p>
+<p class="ref"><a href="https://developers.openai.com/api/docs/guides/prompt-caching">对照资料 ↗</a>　Context engineering　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>在稳定前缀中插入工具。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="n">prior</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;policy&quot;</span><span class="p">,</span> <span class="s2">&quot;tools&quot;</span><span class="p">,</span> <span class="s2">&quot;doc&quot;</span><span class="p">,</span> <span class="s2">&quot;q1&quot;</span><span class="p">]</span>
+<span class="k">return</span> <span class="n">prefix</span><span class="p">(</span><span class="n">prior</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;policy&quot;</span><span class="p">,</span> <span class="s2">&quot;tools+image&quot;</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="s2">&quot;tools&quot;</span><span class="p">,</span> <span class="s2">&quot;doc&quot;</span><span class="p">,</span> <span class="s2">&quot;q2&quot;</span><span class="p">])</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 15
+python3 mini201.py 15 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  3,
+  1
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  1,
+  3
+]</pre></div></div>
+<p>A 把 q1 换成 q2，得到 [3,1]，依次为匹配块数和剩余块数。B 额外改变工具表，得到 [1,3]。在本地把资料拆成十个块，再交换稳定资料与工具表的位置，比较收益和工具选择成本。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/openai/openai-python/blob/3b72e6a13e23e746405fd3fe0b30746cda2c5532/src/openai/types/responses/response_usage.py#L18-L47">openai/openai-python <span>↗</span></a><small>3b72e6a13　·　L18–47</small><code>src/openai/types/responses/response_usage.py</code></div>
+<p>找 <code>InputTokensDetails</code> 里的 cache_write_tokens 与 cached_tokens。分别解释“这次写入”和“本次读取命中”。再到 ResponseUsage 找输入总量。已命中的部分若包含在输入总量中，不能再加一遍。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 15</code>。先读测试，补齐 <code>prefix</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 15</pre>
+<details><summary>先读本章测试 · test_15</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_15</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">prefix</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">]),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">prefix</span><span class="p">([],</span> <span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>用 zip 并排走两份输入，遇到首个不同就退出。第二个返回量用本次长度减匹配长度，不能拿上次的长度来减。</p></details>
+<details><summary>核对参考实现 · prefix</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">prefix</span><span class="p">(</span><span class="n">previous</span><span class="p">,</span> <span class="n">current</span><span class="p">):</span>
+    <span class="n">matched</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">previous</span><span class="p">,</span> <span class="n">current</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">a</span> <span class="o">!=</span> <span class="n">b</span><span class="p">:</span>
+            <span class="k">break</span>
+        <span class="n">matched</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">matched</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">current</span><span class="p">)</span> <span class="o">-</span> <span class="n">matched</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>命中率升高，为什么总成本仍可能升高？</p><details><summary>参考解析</summary><p>如果为了稳定前缀塞入大量不用的工具，输入总量、搜索次数或错误调用可能增长。比较完成相同任务的总账单，还要把失败和重试算进去。</p></details>
+<div class="pager"><a href="14-service.html">← App Server 与 SDK</a><button type="button" data-done="15" aria-pressed="false">标记学完</button><a href="16-memory.html">→ 自适应记忆</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

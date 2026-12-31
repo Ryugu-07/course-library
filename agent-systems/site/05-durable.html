@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>已经执行，回执却丢了 · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a aria-current="page" data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 05 章　/　自主执行　·　Durable execution</div>
+<h1>已经执行，回执却丢了</h1><div class="lead"><p>渲染服务已收下任务，网络却在返回编号的瞬间断开。客户端看到超时。若点“重新生成”，有可能再付一次钱。</p></div>
+<p class="goal"><strong>本章学会</strong>　在丢失回复后安全地重试一次，解释为何结果数和请求数不同。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">回执丢了，订单还在吗</h2>
+<p>你把第 7 号海报交给渲染服务。第一次提交后发生两种可能。服务还没收到就断网，或者已经生成、回执在路上丢了。两种情况下，客户端看到的都是超时。</p>
+<p>给这次业务意图取名 <code>render/7</code>。接收端把编号和结果放进同一次提交。重试沿用编号，若之前没收到，现在就创建。若旧结果已经存在，直接把旧回执送回来。这种让同一请求重复到达仍只产生一次预期效果的性质叫<strong>幂等性</strong>。</p>
+<p>还要核对内容。若编号相同却换了素材，系统不能假装旧结果仍符合新要求。要把冲突交给调用者。</p>
+
+
+<div class="quiz" data-answer="1" data-hint="回执丢了，订单还在吗">
+<div class="kicker">轮到你判断</div><p>发送端在收到回执前崩溃。接收端已经提交。用原编号和相同内容重试，表里有几行？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　一行，取回旧回执</button><button type="button" aria-pressed="false">B　两行，两次请求各一行</button><button type="button" aria-pressed="false">C　零行，超时会自动撤销</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 A。</b>超时发生在接收端提交之后。第二次只读出已保存的事实。对方若没有提供这种保证，先查任务状态。</p></details></div>
+<div id="concept"><h3>在产生效果的一端去重</h3>
+<p>为逻辑渲染分配稳定键 render/7。接收端在同一事务内持久化键和结果。相同键、相同内容再次到达，直接读旧回执。相同键带来不同内容，报告冲突。客户端日志只能证明自己做过哪些尝试。</p>
+<p>这里表中的一行就是全部模拟效果。如果先查本地表，再调用不支持幂等的远程平台，远程成功、本地记录失败的问题依然存在。没有查询接口和幂等保障时，标记结果未知，先对账或请人确认。</p></div>
+<h3>回到实际系统</h3>
+<p>在 Temporal 的 Retry Policy 文档里找 Activity 与 Workflow 的区别。把确定的控制流和有外部效果的工作分开。历史重放要能重新做出相容的调度决策，真实生成、读时间或向外请求要通过运行时认可的机制处理。</p>
+<p>画两条时间线。第一条在服务收到请求前断开，第二条在数据库提交后断开。客户端的异常可能完全一样。单凭异常类型无法判断服务端走到了哪里。</p>
+<p class="ref"><a href="https://docs.temporal.io/encyclopedia/retry-policies">对照资料 ↗</a>　Durable execution　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>重试时给同一份工作换一个编号。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="n">deliver</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;render/7&quot;</span><span class="p">,</span> <span class="s2">&quot;v1&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">deliver</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;render/8&quot;</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="s2">&quot;render/7&quot;</span><span class="p">,</span> <span class="s2">&quot;v1&quot;</span><span class="p">),</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+        <span class="s2">&quot;SELECT count(*) FROM receipts&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 5
+python3 mini201.py 5 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  &quot;replayed&quot;,
+  1
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  &quot;created&quot;,
+  2
+]</pre></div></div>
+<p>两组都在提交后人为抛出 TimeoutError。A 保留键，回执 replayed，表内一行。B 换键，新建第二行。再运行<a href="projects.html">项目页</a>的三条 resume 命令，让解释器真的退出一次，检查预算和回执。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/temporalio/sdk-python/blob/0d5b2307c06bba97aa0ddb9e1a42950ceca00062/temporalio/worker/_replayer.py#L126-L151">temporalio/sdk-python <span>↗</span></a><small>0d5b2307c　·　L126–151</small><code>temporalio/worker/_replayer.py</code></div>
+<p>在 <code>Replayer.replay_workflow</code> 找出 history、replay_failure 与是否抛出的分支。重放用来检测实现与历史能否匹配。接收端防重需要独立验证。课堂 SQLite 例子只实现后者及恢复入口。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 05</code>。先读测试，补齐 <code>deliver</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 5</pre>
+<details><summary>先读本章测试 · test_05</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_05</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">TimeoutError</span><span class="p">):</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">deliver</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;one&quot;</span><span class="p">,</span> <span class="s2">&quot;job&quot;</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">deliver</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;one&quot;</span><span class="p">,</span> <span class="s2">&quot;job&quot;</span><span class="p">),</span> <span class="s2">&quot;replayed&quot;</span><span class="p">)</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">deliver</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;one&quot;</span><span class="p">,</span> <span class="s2">&quot;other&quot;</span><span class="p">)</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>把登记和内容检查放在同一事务中。模拟掉线的异常必须放在提交完成之后，否则 with 块会回滚，测到的故障就变了。</p></details>
+<details><summary>核对参考实现 · deliver</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">deliver</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">payload</span><span class="p">,</span> <span class="n">drop_ack</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">db</span><span class="p">:</span>
+        <span class="n">op</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;INSERT OR IGNORE INTO receipts VALUES (?,?)&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">payload</span><span class="p">))</span>
+        <span class="n">prior</span><span class="p">,</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT payload FROM receipts WHERE id=?&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">prior</span> <span class="o">!=</span> <span class="n">payload</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;key collision&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">drop_ack</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="s2">&quot;receipt committed; reply missing&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">&quot;created&quot;</span> <span class="k">if</span> <span class="n">op</span><span class="o">.</span><span class="n">rowcount</span> <span class="k">else</span> <span class="s2">&quot;replayed&quot;</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>业务希望换一张参考图，能继续复用原来的键吗？</p><details><summary>参考解析</summary><p>重试要求同一意图和同一输入。参考图已变，应创建新修订并明确允许再次渲染。保留旧键追查原任务，不能仅通过换键掩盖超时。</p></details>
+<div class="pager"><a href="04-bot.html">← Bot 与事件</a><button type="button" data-done="5" aria-pressed="false">标记学完</button><a href="06-computer.html">→ Computer use</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

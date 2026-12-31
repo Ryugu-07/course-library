@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>低精度训练与优化器状态 · 从找函数到智能体</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261231">
+<link rel="stylesheet" href="assets/pygments.css">
+<link rel="stylesheet" href="assets/learning/learning.css">
+<script>
+document.documentElement.classList.add('cl-js');
+window.setTimeout(function () {
+  document.documentElement.classList.add('cl-fallback-ready');
+}, 4000);
+try {
+  document.documentElement.setAttribute(
+    'data-reading-mode',
+    localStorage.getItem('course-reading-mode') === 'reference' ? 'reference' : 'learn'
+  );
+} catch (error) {
+  document.documentElement.setAttribute('data-reading-mode', 'learn');
+}
+</script>
+<script>
+(function() {
+  var t = localStorage.getItem('theme');
+  if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+</head>
+<body>
+<button id="sidebar-toggle" aria-label="目录">☰</button>
+<nav id="sidebar">
+  <div class="site-head">
+    <a class="site-title" href="index.html">从找函数到智能体</a>
+    <div class="site-subtitle">AI 原理与应用 · 自学讲义</div>
+  </div>
+  <div class="nav-part"><div class="nav-part-title">课程导览</div><ul><li><a href="index.html">00 · 课程导览与环境准备</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">上篇 · AI 发展史（原理）</div><ul><li><a href="01-find-function.html">01 · 机器学习就是找函数</a></li><li><a href="02-perceptron-svm.html">02 · 感知机与支持向量机</a></li><li><a href="03-tree-bayes.html">03 · 决策树与贝叶斯方法</a></li><li><a href="04-neural-networks.html">04 · 神经网络的兴衰与反向传播</a></li><li><a href="05-alexnet-cnn.html">05 · AlexNet 与深度学习热潮</a></li><li><a href="06-transformer.html">06 · 从序列建模到 Transformer</a></li><li><a href="07-scaling-laws-llm.html">07 · Scaling Laws 与大语言模型</a></li><li><a href="08-llm-engineering.html">08 · 让输出更好更稳：四个工程</a></li><li><a href="09-tools-agents-mcp.html">09 · 工具调用、智能体、MCP 与 Skills</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">下篇 · AI 应用（实操）</div><ul><li><a href="10-model-landscape.html">10 · 模型地图与选型</a></li><li><a href="11-setup-tools.html">11 · 软件与环境安装</a></li><li><a href="12-ai-for-learning.html">12 · 用 AI 促进学习</a></li><li><a href="13-ai-for-research.html">13 · 用 AI 促进科研</a></li><li><a href="14-tips-and-pitfalls.html">14 · 使用技巧与坑</a></li><li><a href="15-coding-analysis.html">15 · 实战：写代码与数据分析</a></li><li><a href="16-text-to-image.html">16 · 实战：文生图</a></li><li><a href="17-slides-docs.html">17 · 实战：PPT 与文档</a></li><li><a href="18-paper-writing.html">18 · 实战：论文与长文写作</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">专题 · AI 系统工程</div><ul><li><a href="19-inference-serving.html">19 · 推理服务：延迟、吞吐与排队</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">專題 · 形式化驗證</div><ul><li><a href="20-lean-proves.html">20 · Lean 證明了什麼</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">专题 · 现代模型的计算成本</div><ul><li><a href="21-hybrid-attention.html">21 · 长上下文与混合注意力</a></li><li><a href="22-speculative.html">22 · 多词元预测与推测解码</a></li><li class="active"><a href="23-optimizer-memory.html">23 · 低精度训练与优化器状态</a></li><li><a href="24-kv-offload.html">24 · KV 缓存与跨层级搬运</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">实验室</div><ul><li><a href="labs.html">实验总览（lab01–lab10）</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">跨学科综合项目</div><ul><li><a href="project-01-heat-inverse.html">项目 01 · 从温度读数反推初态</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">研究前沿 · 专题课程</div><ul><li><a href="frontier-01-flow-matching.html">前沿 I · Flow Matching</a></li><li><a href="frontier-02-reasoning-rl.html">前沿 II · 推理强化学习</a></li><li><a href="frontier-03-mechanistic-interpretability.html">前沿 III · 机制可解释性</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">研究课程 · 科学机器学习</div><ul><li><a href="research-01-operator-learning.html">科学 AI I · 算子学习</a></li><li><a href="research-02-fourier-operator.html">科学 AI II · Fourier 神经算子</a></li><li><a href="research-03-equivariant-networks.html">科学 AI III · 等变网络</a></li><li><a href="research-04-simulation-inference.html">科学 AI IV · 模拟推断</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">研究课程 · 世界模型与具身智能</div><ul><li><a href="research-05-latent-world-model.html">世界模型 I · 潜在动力学</a></li><li><a href="research-06-model-based-planning.html">世界模型 II · 基于模型的规划</a></li><li><a href="research-07-vision-language-action.html">具身 I · 视觉语言动作模型</a></li><li><a href="research-08-embodied-evaluation.html">具身 II · 泛化与任务评估</a></li></ul></div>
+  <div class="sidebar-foot">
+    <button id="theme-toggle">☀ / ☾</button>
+    <div class="build-time">构建于 2026-12-31 16:55</div>
+  </div>
+</nav>
+<main id="content">
+<article>
+<details class="page-toc"><summary>本讲目录</summary><div class="toc">
+<ul>
+<li><a href="#1">1 写下每次舍入的位置</a></li>
+<li><a href="#2">2 把被扣掉的零头找回来</a><ul>
+<li><a href="#_1">换成真正的浮点数</a></li>
+</ul>
+</li>
+<li><a href="#3">3 为什么训练一个参数会用十几字节？</a></li>
+<li><a href="#4-flashoptim">4 FlashOptim 改了哪两行？</a></li>
+<li><a href="#5">5 用一次中断检查节省的代价</a></li>
+</ul>
+</div>
+</details>
+<h1 id="23">第 23 讲 · 梯度明明非零，参数为什么没动？<a class="headerlink" href="#23" title="Permanent link"></a></h1>
+<blockquote>
+<p>一台只能显示两位小数的计算器，初值 1.00。每次减去 0.003，立刻把结果四舍五入后存回。做十次，你看到的是 0.97，还是 1.00？</p>
+</blockquote>
+<p>回到<a href="04-neural-networks.html">第 04 讲</a>的梯度下降。反向传播回答梯度是多少，优化器决定如何使用它，数据格式决定哪些变化能写回。学完这一讲，你可以定位“小更新消失”发生在哪一步，并计算一种训练方案究竟省了哪些内存。</p>
+<div data-learning-page></div>
+
+<h2 id="1">1　写下每次舍入的位置<a class="headerlink" href="#1" title="Permanent link"></a></h2>
+<p>一个参数的理想更新是 <span class="arithmatex">\(w_{t+1}=w_t-\eta g_t\)</span>。为了看清存储问题，令每步的 <span class="arithmatex">\(\eta g_t\)</span> 固定为 0.003。用 <span class="arithmatex">\(Q\)</span> 表示舍入到百分位。如果每步读取的都是上次舍入后的数，那么</p>
+<div class="arithmatex">\[
+Q(1.00-0.003)=Q(0.997)=1.00.
+\]</div>
+<p>下一轮输入又是 1.00。步数再多也没有进展。若另存一个精细的主副本 <span class="arithmatex">\(m\)</span>，每轮从它扣除 0.003，低精度副本只供前向使用，第二轮 <span class="arithmatex">\(m=0.994\)</span>，显示值便会变成 0.99。</p>
+<section class="learning-layer">
+<h2 id="2">2　把被扣掉的零头找回来<a class="headerlink" href="#2" title="Permanent link"></a></h2>
+<p>试着不存完整的精细副本，改存舍入后的数 <span class="arithmatex">\(w\)</span> 和差值 <span class="arithmatex">\(e\)</span>。每步先把两者加起来再更新，最后把新误差留下。用前三步检查符号，第一步的误差应为 −0.003。</p>
+<div class="learning-lab" data-case="round" data-learning-lab="model-systems">用纸笔算三步。精细值依次为 0.997、0.994、0.991。显示值依次为 1.00、0.99、0.99，留下的差值为 −0.003、0.004、0.001。</div>
+<p>把步长增到 0.006。每步直接舍入会从“纹丝不动”变成“走得太远”。这两种系统性偏差都来自把已经舍入的结果当作下一步的全部信息。观察第三行，带补偿的数在什么位置跨过相邻刻度？</p>
+</section>
+<p>这里的算式是</p>
+<div class="arithmatex">\[
+u_t=w_t+e_t-\eta g_t,\qquad w_{t+1}=Q(u_t),\qquad e_{t+1}=u_t-w_{t+1}.
+\]</div>
+<p>假设额外差值可准确保存，则 <span class="arithmatex">\(w_{t+1}+e_{t+1}=u_t\)</span>。这条恒等式也暴露出代价。若差值还用一个完整的高精度数存储，内存并没省下来。如何用更少位记录足够的差值，才是下一道工程问题。</p>
+<h3 id="_1">换成真正的浮点数<a class="headerlink" href="#_1" title="Permanent link"></a></h3>
+<p>十进制等间隔刻度是教学模型。有限的二进制浮点数在不同数量级上间隔不同。以 bfloat16 为例，在区间 <span class="arithmatex">\([1,2)\)</span> 内有效小数位为 7 位，相邻值间隔 <span class="arithmatex">\(2^{-7}\)</span>。在 1.5 附近减去 0.003，小于半个间隔 <span class="arithmatex">\(2^{-8}\)</span>，就近舍入可能回到 1.5。到了 1 的左侧，间隔又会改变。</p>
+<p>反向传播时的梯度下溢、优化器内部状态误差和写回参数时的舍入是三个位置。损失缩放可以保护很小的中间梯度。若还原尺度后同一个微小更新仍要写回同一低精度参数，最后一步的间隔问题依旧存在。</p>
+<h2 id="3">3　为什么训练一个参数会用十几字节？<a class="headerlink" href="#3" title="Permanent link"></a></h2>
+<p>AdamW 除了参数，还会保存梯度的一阶矩和平方梯度的滑动平均。设当前梯度为 <span class="arithmatex">\(g_t\)</span>，先忽略偏差校正与权重衰减，看看两份状态从哪来。</p>
+<div class="arithmatex">\[
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\qquad
+v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2.
+\]</div>
+<p>下一步的方向和尺度都要用到过去的状态。删掉它们再恢复训练，轨迹就可能突变。按未分片的混合精度示例列一份表。</p>
+<table>
+<thead>
+<tr>
+<th>每个参数的常驻项目</th>
+<th style="text-align: right;">示例字节数</th>
+<th>保存目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低精度权重</td>
+<td style="text-align: right;">2</td>
+<td>前向和反向</td>
+</tr>
+<tr>
+<td>低精度梯度</td>
+<td style="text-align: right;">2</td>
+<td>本轮更新</td>
+</tr>
+<tr>
+<td>FP32 主权重</td>
+<td style="text-align: right;">4</td>
+<td>累积细小变化</td>
+</tr>
+<tr>
+<td>两份 FP32 优化器状态</td>
+<td style="text-align: right;">8</td>
+<td>移动平均与尺度</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;">16</td>
+<td>尚未包含激活和工作区</td>
+</tr>
+</tbody>
+</table>
+<p>若十亿个参数全部训练，表内共 16 GB，约 14.90 GiB。这里 GB 按十进制，GiB 按 <span class="arithmatex">\(2^{30}\)</span> 字节。若只训练适配器，冻结的基座通常仍需权重，但训练状态要按参与更新的参数另算。</p>
+<h2 id="4-flashoptim">4　FlashOptim 改了哪两行？<a class="headerlink" href="#4-flashoptim" title="Permanent link"></a></h2>
+<p><a href="https://arxiv.org/abs/2602.23349">原论文摘要</a>和<a href="https://github.com/databricks/flashoptim">实现说明</a>分别处理主权重拆分和优化器状态量化。前者利用舍入误差受限这一事实，后者在编码前压缩数值动态范围，以降低低位数状态量化引入的误差。前面的十进制实验只解释第一种动机。</p>
+<p>作者按特定 AdamW 配置报告每参数从 16 字节降至 7 字节，配合梯度释放为 5 字节。只看表内项目，十亿参数对应的节约分别是 9 GB 与 11 GB。若其他常驻项和激活合计另有 24 GB，按简化的同时驻留假设，40 GB 变 31 GB，下降 22.5%。实际峰值还取决于这些分配是否同时出现。</p>
+<p><strong>2026-12-31 核读</strong>　<a href="https://github.com/huggingface/transformers/commit/09cb35c90ecd82ab98019eb028e3422138d40af1">Transformers 的 12 月 29 日提交</a>加入 Trainer 接入。论文、实现、Trainer 支持和本地 CUDA 环境是四个独立条件。没有在本机训练大模型。</p>
+<h2 id="5">5　用一次中断检查节省的代价<a class="headerlink" href="#5" title="Permanent link"></a></h2>
+<p>把同一初始化和数据次序分成三次运行。A 用高精度状态连续训练，B 用压缩状态连续训练，C 与 B 相同但中途保存并恢复。比较 A 与 B 估计格式差别，比较 B 与 C 检查恢复路径。固定随机数状态、学习率调度器和取数进度，记录峰值、吞吐、验证损失和参数未变化的比例。</p>
+<p><strong>自测</strong>　C 恢复前损失与 B 完全相同，恢复后一两步才偏离。先查什么？</p>
+<details>
+<summary>参考解析</summary>
+<p>先比恢复点的下一批数据、学习率、步号和随机状态。然后逐项检查主权重修正量、一阶矩、二阶矩和量化尺度是否都被还原。只对比前向使用的权重，可能看不见这些差别。若连续重复 B 本身也有波动，应先测量这种波动再判断异常。</p>
+</details>
+<p>下一讲把内存问题移到<a href="24-kv-offload.html">推理服务的 KV 缓存</a>。此时不会更新权重，等待却可能仍然发生在搬运数据的路上。</p>
+</article>
+<footer class="pager">
+  <a class="pager-slot prev" href="22-speculative.html"><span class="pager-label">上一讲</span>22 · 多词元预测与推测解码</a>
+  <a class="pager-slot next" href="24-kv-offload.html"><span class="pager-label">下一讲</span>24 · KV 缓存与跨层级搬运</a>
+</footer>
+</main>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/auto-render.min.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="assets/learning/learning.js"></script>
+<script defer src="assets/learning/labs/model-systems.js?v=18a3c6716e6a"></script>
+</body>
+</html>

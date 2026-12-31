@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForecastCache 与视频验收 · 从噪声到图像</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/style.css?v=20261231">
+<link rel="stylesheet" href="assets/pygments.css">
+<script>
+(function() {
+  var t = localStorage.getItem('theme');
+  if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+</head>
+<body>
+<button id="sidebar-toggle" aria-label="目录">☰</button>
+<nav id="sidebar">
+  <div class="site-head">
+    <a class="site-title" href="index.html">从噪声到图像</a>
+    <div class="site-subtitle">生图模型原理与 ComfyUI 实战</div>
+  </div>
+  <div class="nav-part"><div class="nav-part-title">课程导览</div><ul><li><a href="index.html">00 · 导览：你的机器现状与路线图</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">上篇 · 原理（为什么这样设计）</div><ul><li><a href="01-generative-models.html">01 · 生成模型：学分布与采样</a></li><li><a href="02-ddpm.html">02 · 扩散模型 I：DDPM 全推导</a></li><li><a href="03-samplers-cfg.html">03 · 扩散模型 II：采样器与 CFG</a></li><li><a href="04-architecture.html">04 · 潜空间与整机架构</a></li><li><a href="05-control-math.html">05 · 控制与定制：LoRA / ControlNet / IP-Adapter</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">下篇 · ComfyUI 实战（E:\AI 实机）</div><ul><li><a href="06-your-machine.html">06 · 你的这台机器与这套安装</a></li><li><a href="07-first-workflow.html">07 · 节点=原理的落地：逐节点拆解</a></li><li><a href="08-parameters.html">08 · 参数手册：钉死变量再调参</a></li><li><a href="09-img2img-inpaint.html">09 · 图生图与局部重绘</a></li><li><a href="10-model-ecosystem.html">10 · 模型生态：选型与下载清单</a></li><li><a href="11-lora-practice.html">11 · LoRA 实战</a></li><li><a href="12-controlnet-practice.html">12 · ControlNet 实战</a></li><li><a href="13-ipadapter-consistency.html">13 · IP-Adapter 与角色一致性</a></li><li><a href="14-upscale-detail.html">14 · 放大与精修流水线</a></li><li><a href="15-engineering.html">15 · 工程化与排障</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">拓展篇 · AIGC 全景</div><ul><li><a href="16-aigc-map.html">16 · AIGC 全景地图与四步框架</a></li><li><a href="17-video-principles.html">17 · 视频生成 I：原理</a></li><li><a href="18-video-practice.html">18 · 视频生成 II：16GB 实机实战</a></li><li><a href="19-speech-generation.html">19 · 语音生成：TTS 与声音克隆</a></li><li><a href="20-music-audio.html">20 · 音乐与音效生成</a></li><li><a href="21-3d-avatar-pipeline.html">21 · 3D、数字人与全本地流水线</a></li><li><a href="22-minimax-h3.html">22 · MiniMax H3：全模态声画工作流</a></li><li><a href="23-qwen-image-2-1.html">23 · Qwen-Image 2.1：生成、编辑与透明图</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">精细编辑与采样加速</div><ul><li><a href="24-ideogram-edit.html">24 · Ideogram 4.6 与精细编辑</a></li><li class="active"><a href="25-forecast-cache.html">25 · ForecastCache 与视频验收</a></li></ul></div>
+<div class="nav-part"><div class="nav-part-title">工作流实验室</div><ul><li><a href="workflows.html">工作流包使用说明（wf01–wf07）</a></li></ul></div>
+  <div class="sidebar-foot">
+    <button id="theme-toggle">☀ / ☾</button>
+    <div class="build-time">构建于 2026-12-31 16:46</div>
+  </div>
+</nav>
+<main id="content">
+<article>
+<details class="page-toc"><summary>本讲目录</summary><div class="toc">
+<ul>
+<li><a href="#1">1 沿两根时间轴读视频</a></li>
+<li><a href="#2">2 自己猜一个尚未算出的值</a><ul>
+<li><a href="#_1">读一段真正的实现</a></li>
+</ul>
+</li>
+<li><a href="#3">3 先画出不带缓存的基线</a></li>
+<li><a href="#4">4 让日志的加速比落到秒表上</a></li>
+<li><a href="#5">5 画质验收要看哪里</a></li>
+</ul>
+</div>
+</details>
+<h1 id="25">第 25 讲 · 少跑十次模型，视频真的快了多少？<a class="headerlink" href="#25" title="Permanent link"></a></h1>
+<blockquote>
+<p>一段 48 帧的镜头，日志显示 30 次模型调用里有 10 次用了预测。输出会剩 38 帧吗？如果视频还是 48 帧，省掉的工作究竟在哪里？</p>
+</blockquote>
+<p>本讲接续<a href="17-video-principles.html">视频原理</a>和<a href="15-engineering.html">工程化工作流</a>。读完要能分清三个数量，搭出一个有基线的对照，并用日志判断加速到底发生在哪一段。</p>
+<h2 id="1">1　沿两根时间轴读视频<a class="headerlink" href="#1" title="Permanent link"></a></h2>
+<p>先把视频暂停在某一帧。画面里有一行文字和一只正在横向移动的杯子。视频的播放轴决定杯子沿哪几帧移动。采样轴则描述生成器如何把带噪表示一步步变成结果。一个采样步可以同时处理一段视频的许多帧。</p>
+<p>采样器还可能在一步内多次询问模型。不同引导方式也可能把条件拼为一批或分开计算。因此即便知道输出有 48 帧，调度器设了 30 步，仍要读运行记录才能知道做了几次模型前向。</p>
+<p><strong>ForecastCache 的作用点在模型求值。</strong> 某次本来要重新求值时，包装器可以用已有历史估计这一次的输出，再交还给采样器继续走。视频时间轴没有因此被截短。</p>
+<h2 id="2">2　自己猜一个尚未算出的值<a class="headerlink" href="#2" title="Permanent link"></a></h2>
+<p>暂时只看模型输出中的一个数。连续三个实算点为 2、4、6。沿最近斜率外推，下一个估计是 8。若真实序列维持同样趋势，省一次计算几乎没有代价。如果刚好在这时拐弯，预测误差会不会继续长大？</p>
+<div data-edit-lab="forecast" class="edit-lab">纸笔版。三个已知点是 2、4、6，预测下一步与再下一步为 8、10。若真实值突然变成 5、4，两次误差分别为 3、6。把第二次切回真实求值可以消除第二个点本身的外推误差。</div>
+
+<p>这里的折线只做标量直线外推。为了单独观察预测偏差，图中真实曲线是预先给定的。实际采样器还会用这个估计更新下一次的输入，所以晚一步恢复实算也未必能完全回到原始轨迹。图上的误差单位不能换算成实际视频画质。</p>
+<h3 id="_1">读一段真正的实现<a class="headerlink" href="#_1" title="Permanent link"></a></h3>
+<p>沿 <a href="https://github.com/Comfy-Org/ComfyUI/blob/dd235f0d0f3b43079258702d99e97f6ceba9f1d9/comfy_extras/nodes_easycache.py#L612-L732">ComfyUI 的固定源码</a> 看三个动作。</p>
+<ol>
+<li><code>is_full_step</code> 根据采样区间、历史是否可用、估计变化和间隔限制判断要不要实算。变化累计到阈值时重新计算。阈值刻画的是内部估计量，不能读作人眼可接受的像素误差。</li>
+<li><code>observe</code> 留下实算时的输入和输出。实现为不同条件维护历史，把输出中与输入变化相关的部分和其余变化分开拟合。</li>
+<li><code>forecast</code> 把当前输入贡献加回来，并利用过去的变化率、阻尼及可用的曲率信息预测。切换条件时还要检查历史是否仍可用。</li>
+</ol>
+<p>把第二步简化为 <span class="arithmatex">\(r_t=d_t-cx_t\)</span>。这里 <span class="arithmatex">\(x_t\)</span> 是输入，<span class="arithmatex">\(d_t\)</span> 是实际求值，<span class="arithmatex">\(c\)</span> 是拟合系数。若相邻点等距、阻尼为 1、忽略曲率，下一个输出近似为 <span class="arithmatex">\(c x_{t+1}+2r_t-r_{t-1}\)</span>。设 <span class="arithmatex">\(c=0.5\)</span>，前两次输入为 2、4，输出为 5、8，残差为 4、6。新输入若为 10，估计是 <span class="arithmatex">\(5+8=13\)</span>。直接沿原输出外推却是 11。两者的差异来自新输入已经发生变化。</p>
+<h2 id="3">3　先画出不带缓存的基线<a class="headerlink" href="#3" title="Permanent link"></a></h2>
+<p>找一份已经在自己的设备上完整跑通过的视频工作流，保存副本 A。另存 B，在生成模型送入实际采样或引导节点之前串入 <strong>Forecast Cache</strong>，输入输出都是 MODEL。保持文本条件、采样器、调度器、初始噪声、帧数、分辨率、解码和导出设置相同。原来有其他加速插件时先单独验证，别把两个预测器一起接上。</p>
+<p>在 <a href="https://github.com/Comfy-Org/ComfyUI/commit/dd235f0d0f3b43079258702d99e97f6ceba9f1d9">2026 年 12 月 22 日的提交</a>里它标为实验节点，位于 advanced/debug。找不到时先检查本地核心版本。下面是这份源码的起点，不是通用最优配置。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th style="text-align: right;">默认值</th>
+<th>第一轮怎样读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reuse_threshold</td>
+<td style="text-align: right;">0.2</td>
+<td>越容易触发实算，预测机会越少</td>
+</tr>
+<tr>
+<td>start_percent</td>
+<td style="text-align: right;">0.15</td>
+<td>开头留给实算，预测还需要历史</td>
+</tr>
+<tr>
+<td>end_percent</td>
+<td style="text-align: right;">0.90</td>
+<td>尾段回到实算，留意细字和边缘</td>
+</tr>
+<tr>
+<td>max_skip</td>
+<td style="text-align: right;">2</td>
+<td>连续预测次数上限，实际次数可以更少</td>
+</tr>
+</tbody>
+</table>
+<p>开始与结束比例会经采样日程转换到噪声尺度。不能直接把它们乘以帧数。第一轮做 A 无节点、B 上限 1、C 上限 2。关闭时旁路或移除节点，源码中上限最小为 1。若 B 和 C 的预测次数相同，检查是否其他条件更早要求实算。</p>
+<h2 id="4">4　让日志的加速比落到秒表上<a class="headerlink" href="#4" title="Permanent link"></a></h2>
+<p>假设每次完整求值花 1 秒，每次预测花 0.1 秒，加上装载、编码、解码和写文件等固定部分 10 秒。基线 30 次完整求值，用时 40 秒。新方案把其中 10 次换成预测，用时 31 秒。</p>
+<ul>
+<li>调用数比为 <span class="arithmatex">\(30/20=1.5\)</span>。这接近该版日志的计数口径。</li>
+<li>端到端速度比为 <span class="arithmatex">\(40/31\approx1.29\)</span>，减少的等待时间是 <span class="arithmatex">\(9/40=22.5\%\)</span>。</li>
+</ul>
+<div data-edit-lab="timing" class="edit-lab">固定开销越大，省掉同样多的求值，对总耗时影响越小。若每次预测也花 1 秒，端到端速度比回到 1。</div>
+
+<p>实际测量时要确保采样确实重新运行。上游节点完整命中、整段工作被跳过的时间单列。把冷加载和热运行分开，按种子成对安排 A、B、C，交替运行顺序，记录端到端时间、真实调用、预测调用、峰值显存和失败次数。改变初始种子可以触发新一轮，但同一组内的 A、B、C 要用相同种子。</p>
+<h2 id="5">5　画质验收要看哪里<a class="headerlink" href="#5" title="Permanent link"></a></h2>
+<p>用自己的静物镜头和一段快速横移镜头。先固定起始、中间、结尾及方向改变的帧号。把输出对齐成同一播放速度，不显示方案名称，分别做下列检查。</p>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>怎么看</th>
+<th>记什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静止字样</td>
+<td>同位置放大，逐帧读字</td>
+<td>首次错字帧、持续帧数</td>
+</tr>
+<tr>
+<td>快速轮廓</td>
+<td>同一物体前后两侧慢放</td>
+<td>双边、拖影、运动方向突变</td>
+</tr>
+<tr>
+<td>声画事件</td>
+<td>仅在流程实际生成音频时检查</td>
+<td>画面接触帧与声音起点的时差</td>
+</tr>
+<tr>
+<td>导出结果</td>
+<td>核对视频元数据与实际播放</td>
+<td>总帧数、帧率、时长与解码失败</td>
+</tr>
+</tbody>
+</table>
+<details>
+<summary>自测 · 三组视频，哪组值得保留？</summary>
+<p>假设交付要求文字全程正确，运动边缘不能出现连续两帧重影。A 用 40 秒且过关，B 用 34 秒且过关，C 用 31 秒却有三帧重影。先淘汰 C，再在 A、B 中选 B。若 B 的优势只出现在一次热启动，保留 A 并继续做配对测量。最后报告合格片段的单位成本，包含返工。</p>
+</details>
+<p><strong>核读日期 2026-12-31。</strong> 本页使用源码、标量算例和假设计时，未实测本地 GPU 或承诺具体视频模型兼容。<a href="https://huggingface.co/nvidia/MiniMax-H3-FP8">H3 的 FP8 模型卡</a>讨论权重精度与 Diffusers 管线。若想同时测试低精度和预测缓存，先各自跑通，最后做四种组合。对照<a href="../../ai-course/site/24-kv-offload.html">模型课的 KV 搬运</a>，两者最大的验收差别是这里估计了原本未知的输出。</p>
+</article>
+<footer class="pager">
+  <a class="pager-slot prev" href="24-ideogram-edit.html"><span class="pager-label">上一讲</span>24 · Ideogram 4.6 与精细编辑</a>
+  <a class="pager-slot next" href="workflows.html"><span class="pager-label">下一讲</span>工作流包使用说明（wf01–wf07）</a>
+</footer>
+</main>
+<script defer src="assets/katex/katex.min.js"></script>
+<script defer src="assets/katex/auto-render.min.js"></script>
+<script defer src="assets/ecosystem-labs.js"></script><script defer src="assets/edit-labs.js"></script>
+<script defer src="assets/site.js"></script>
+</body>
+</html>

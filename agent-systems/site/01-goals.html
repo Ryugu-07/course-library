@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>什么时候才算完成了目标？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a aria-current="page" data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 01 章　/　自主执行　·　Goal</div>
+<h1>什么时候才算完成了目标？</h1><div class="lead"><p>凌晨两点，助手说“补丁已经提交验证”，随后停了。命令确实跑过，退出码却是 1。谁有权把任务标成完成？</p></div>
+<p class="goal"><strong>本章学会</strong>　判断一次“完成”声明是否可信，并给程序列出还缺的检查。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">把“测过”拆成三件事</h2>
+<p>把你写的程序想成一张正在修改的试卷。你先在草稿上验算，随后又改了一处符号。哪怕原来算得全对，签名也不能自动移到新答案上。我们把每次修改后的版本叫作<strong>修订</strong>，用整数给它编号。</p>
+<p>验收表只有两栏。<code>diff</code> 说明改动没超出允许范围，<code>test</code> 说明程序通过测试。一条证据按“检查名、修订号、通过与否”排列。<code>("test", 4, True)</code> 就是第四版通过过测试。</p>
+<p>假设桌上放着第 5 版。先划去那张第 4 版的绿单。再把第 5 版的范围检查填到左栏。右栏暂时空着，程序此时要去跑一次测试。通过后才能给两栏都画勾。<strong>版本先于结果</strong>，这是后面处理过期截图和旧机器回报时还会用到的判断。</p>
+
+
+<div class="quiz" data-answer="2" data-hint="把“测过”拆成三件事">
+<div class="kicker">轮到你判断</div><p>第 5 版先通过测试，复测又失败。还有一次机会，应该返回什么？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　verified，曾通过即可</button><button type="button" aria-pressed="false">B　active，还缺 test</button><button type="button" aria-pressed="false">C　blocked，第一次失败就停</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 B。</b>同版取最近结果，最后一次是失败。有预算可继续，所以报告 active 和缺项 test。只有缺项仍在、预算又耗尽时才是 blocked。</p></details></div>
+<div id="concept"><h3>把目标拆成可以失败的断言</h3>
+<p>设两个子目标 <code>diff</code> 和 <code>test</code>，分别约束改动范围和测试结果。每条证据带修订号。只接收当前版证据，同名检查按发生顺序取最后一条。于是先通过再失败应回到未完成。真实环境还要绑定测试集版本、运行环境和可信检查器。模型写出的“已通过”不能自行充当证据。</p>
+<p>只要缺一项，就看剩余预算。有预算时调度缺项，用完则交出阻塞原因。最后一次检查花光余额且全部通过，应优先判成功。小心空集合，Python 的 <code>all([])</code> 为真，要显式拒绝空契约。</p></div>
+<h3>回到实际系统</h3>
+<p>打开基础课的 <a href="../../agent-lab/site/course/downloads/mini_codex.py">Mini Codex</a>，搜索 <code>state.changed_files and not state.checks</code>。下面的 <code>checks.append</code> 会同时记下成功和失败。只要列表非空，验证提醒就可能被跳过。还有个更隐蔽的反例，上午的绿灯属于昨天的代码。</p>
+<p>解压<a href="agent201-lab.zip">练习包</a>，在终端重放三条轨迹。</p>
+<pre><code>python3 bridge101.py
+</code></pre>
+<p><a href="files/bridge101.py">重放脚本</a>直接调用原版 <code>run_agent</code>，用固定回复代替模型，用读取练习文件的判定函数代替命令执行。补丁和事件日志都在临时目录里真实写入。两套判断器看到相同的事件。</p>
+<ul>
+<li>failed 先写补丁，再收到退出码 1。原版返回 completed，201 仍缺 test。</li>
+<li>stale 先通过测试，随后才改文件。日志中 test 属于版本 1，diff 属于版本 2，201 仍缺 test。</li>
+<li>passed 改完才通过。只有这一条两边都会结束。原版的 completed 表示循环结束，用它来触发自动发布会有什么风险？</li>
+</ul>
+<p>给同一件事写两段话。“先读日志，再改解析器，最后跑测试”是计划，顺序可以换。“当前补丁通过回归测试且修改范围受限”是验收契约，换计划也不能偷偷改它。在 Codex 的 Goals 教程里找出目标、检查器和停止条件。</p>
+<p class="ref"><a href="https://developers.openai.com/cookbook/examples/codex/goals/readme">对照资料 ↗</a>　Goal　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>只改变当前修订的测试结果。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="n">evidence</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;diff&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">b</span><span class="p">)]</span>
+<span class="k">return</span> <span class="n">verdict</span><span class="p">({</span><span class="s2">&quot;test&quot;</span><span class="p">,</span> <span class="s2">&quot;diff&quot;</span><span class="p">},</span> <span class="mi">2</span><span class="p">,</span> <span class="n">evidence</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 1
+python3 mini201.py 1 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  &quot;active&quot;,
+  [
+    &quot;test&quot;
+  ]
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  &quot;verified&quot;,
+  []
+]</pre></div></div>
+<p>两组都含旧版通过记录。A 当前测试失败，剩 1 个单位，返回 active 并列出 test。B 将当前测试改成通过，得到 verified。移植到旧项目时，每次成功写补丁后递增 revision，在 <code>model_final</code> 前调用判定器，把缺项交给下一轮。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/ext/goal/src/runtime.rs#L195-L261">openai/codex <span>↗</span></a><small>cfbdbdcc4　·　L195–261</small><code>codex-rs/ext/goal/src/runtime.rs</code></div>
+<p>从 <code>apply_external_goal_set</code> 跟到 <code>match goal.status</code>。Active 分支区分已有回合和空闲线程，目标改变时还会注入更新，再读 <code>continue_if_idle</code>。对照预算受限和暂停分支。双检查契约是本课设计，这段公开代码没有说明产品内部怎样验证每个目标。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 01</code>。先读测试，补齐 <code>verdict</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 1</pre>
+<details><summary>先读本章测试 · test_01</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_01</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">verdict</span><span class="p">(</span><span class="nb">set</span><span class="p">(),</span> <span class="mi">1</span><span class="p">,</span> <span class="p">[],</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">verdict</span><span class="p">({</span><span class="s2">&quot;x&quot;</span><span class="p">},</span> <span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="kc">True</span><span class="p">)],</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;blocked&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">]))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">verdict</span><span class="p">({</span><span class="s2">&quot;x&quot;</span><span class="p">},</span> <span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="kc">True</span><span class="p">)],</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;verified&quot;</span><span class="p">,</span> <span class="p">[]))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">verdict</span><span class="p">({</span><span class="s2">&quot;x&quot;</span><span class="p">},</span> <span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="kc">False</span><span class="p">)],</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;active&quot;</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">]))</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>先写一个字典，只收修订号相同的记录。同名键反复赋值，最后一次会留下来。再找出缺项并排序。先处理空契约，再处理缺项与预算。</p></details>
+<details><summary>核对参考实现 · verdict</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">verdict</span><span class="p">(</span><span class="n">required</span><span class="p">,</span> <span class="n">revision</span><span class="p">,</span> <span class="n">evidence</span><span class="p">,</span> <span class="n">budget</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">required</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;empty acceptance contract&quot;</span><span class="p">)</span>
+    <span class="n">latest</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">passed</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">rev</span><span class="p">,</span> <span class="n">passed</span> <span class="ow">in</span> <span class="n">evidence</span> <span class="k">if</span> <span class="n">rev</span> <span class="o">==</span> <span class="n">revision</span><span class="p">}</span>
+    <span class="n">missing</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">required</span> <span class="k">if</span> <span class="n">latest</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">missing</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;verified&quot;</span><span class="p">,</span> <span class="p">[]</span>
+    <span class="k">return</span> <span class="p">(</span><span class="s2">&quot;blocked&quot;</span> <span class="k">if</span> <span class="n">budget</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">&quot;active&quot;</span><span class="p">),</span> <span class="n">missing</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>若把 A 的余额改成 0，该先重试还是报告完成？</p><details><summary>参考解析</summary><p>都不做。返回 blocked 和缺少的 test，保存这版退出码。另加一个回归用例，旧版全过而新版没有证据时，两个子目标都应该重新出现。</p></details>
+<div class="pager"><a href="start.html">← 入门课</a><button type="button" data-done="1" aria-pressed="false">标记学完</button><a href="02-effort.html">→ Thinking effort</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

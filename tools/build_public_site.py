@@ -14,6 +14,7 @@ import re
 
 COURSES = (
     "agent-lab",
+    "agent-systems",
     "ai-course",
     "auto-course",
     "bio-course",
@@ -166,7 +167,8 @@ def main() -> int:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, target)
         else:
-            shutil.copytree(root / name / "site", destination)
+            shutil.copytree(root / name / "site", destination,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
 
     for name in HUBS:
         # A hub includes editable sources and research notes; publish only its

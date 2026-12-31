@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每次调用更便宜，交付就更便宜吗？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a aria-current="page" data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 17 章　/　评测与学习　·　Harness 优化</div>
+<h1>每次调用更便宜，交付就更便宜吗？</h1><div class="lead"><p>同一组三道题，版本 A 平均更快，B 的尾部更慢。两者花掉相同预算。只能上线一个，你还需要看哪列数字？</p></div>
+<p class="goal"><strong>本章学会</strong>　在同一组请求上同时衡量延迟、成功率与每次成功交付的成本。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">两次成功和三次成功，分母不同</h2>
+<p>有三份相同的作业，两套程序都花了 9 个单位。A 交出两份，B 交出三份。按尝试次数算，两边都是每题 3 个单位。换到交付者的位置，A 的每份合格作业实际花了 4.5。</p>
+<p>再把每次耗时从小到大排列。<strong>p95</strong> 是分布的第 95 百分位。本例用最近秩法，三次样本要看排序后的第三个数。A 最慢一次 900 毫秒，B 最慢一次 1100 毫秒。</p>
+<p>客户只接受一秒内的方案时，便宜的 B 越线了。若客户还要求至少九成成功率，接下来应该把两条条件放在一起看。</p>
+<div class="simulation" data-sim="17"></div>
+
+<div class="quiz" data-answer="3" data-hint="两次成功和三次成功，分母不同">
+<div class="kicker">轮到你判断</div><p>同时要求 p95 不超过一秒、成功率至少九成，哪组通过？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　A</button><button type="button" aria-pressed="false">B　B</button><button type="button" aria-pressed="false">C　都没通过</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 C。</b>A 的 2/3 低于九成，B 的 1100 毫秒超过一秒。只调图中的延迟阈值无法消除 A 的失败。</p></details></div>
+<div id="concept"><h3>给分母取个名字</h3>
+<p>总成本除以成功交付数，衡量为了交付一份合格结果实际消耗多少资源。三条记录分别花 2、2、5。只成功两次，成本为 9/2。全过则为 9/3。若一次也没成功，分母为零，返回未知，不能把它当成免费。</p>
+<p>这里把超时按观察截止时间计入，真实完成时间可能更大。最近秩法先把延迟升序排列，取第 ceil(0.95n) 项。只有三条时它等于最大值。上线评估要在相同任务上配对，多次采样，报告分层结果与不确定性，不能凭这三个例子宣称显著提升。</p></div>
+<h3>回到实际系统</h3>
+<p>打开 Agents SDK 的 Usage 说明，找一次请求与整次运行各自能记录的字段。把同一任务内的模型、工具、重试和人工复核时间放回同一个任务号下。若报表只统计成功请求的花费，失败后的返工就会从报表里消失。</p>
+<p>给评测先定硬约束，例如不得跨租户、成功率至少九成、p95 延迟不超过一秒。之后再在可行方案中比较成本。有时两套方案都不合格。</p>
+<p class="ref"><a href="https://openai.github.io/openai-agents-python/usage/">对照资料 ↗</a>　Harness 优化　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>多等 200 毫秒换回一个成功样本。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="k">return</span> <span class="n">metrics</span><span class="p">([(</span><span class="kc">True</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="kc">True</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="mi">1100</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="mi">900</span><span class="p">,</span> <span class="mi">5</span><span class="p">)])</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 17
+python3 mini201.py 17 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">{
+  &quot;pass&quot;: &quot;2/3&quot;,
+  &quot;p95_ms&quot;: 900,
+  &quot;per_success&quot;: 4.5
+}</pre></div><div><b>B　改变条件</b><pre class="output">{
+  &quot;pass&quot;: &quot;3/3&quot;,
+  &quot;p95_ms&quot;: 1100,
+  &quot;per_success&quot;: 3.0
+}</pre></div></div>
+<p>A 是 2/3、900 ms、4.5。B 多等 200 ms 成功交付第三条，变成 3/3、1,100 ms、3。它改善了成功率与单位交付成本，却越过一秒红线。若同时要求九成成功率，A 也不合格。图中只比较延迟这一项约束。修改 rows，加入一条昂贵的失败记录，重新计算分母。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/openai/openai-agents-python/blob/2f244af56b428f6252d44d8fd076a3a64b3583ec/src/agents/usage.py#L342-L377">openai/openai-agents-python <span>↗</span></a><small>2f244af56　·　L342–377</small><code>src/agents/usage.py</code></div>
+<p>看 <code>Usage.add</code> 怎样在汇总计数之外保留单次请求明细。若同一调用同时出现在子 Agent 明细和父级总计里，要选一个粒度求和。尝试设计能发现双重计数的断言。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 17</code>。先读测试，补齐 <code>metrics</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 17</pre>
+<details><summary>先读本章测试 · test_17</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_17</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertIsNone</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">metrics</span><span class="p">([(</span><span class="kc">False</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])[</span><span class="s2">&quot;per_success&quot;</span><span class="p">])</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">metrics</span><span class="p">([(</span><span class="kc">True</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">21</span><span class="p">)])[</span><span class="s2">&quot;p95_ms&quot;</span><span class="p">],</span> <span class="mi">19</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">17</span><span class="p">)[</span><span class="s2">&quot;per_success&quot;</span><span class="p">],</span> <span class="mf">4.5</span><span class="p">)</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>先累计所有尝试的费用，再除以成功数。成功数为零时用 None。最近秩编号从 1 开始，取 Python 列表时要减 1。</p></details>
+<details><summary>核对参考实现 · metrics</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">metrics</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+    <span class="n">latencies</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">ms</span> <span class="k">for</span> <span class="n">ok</span><span class="p">,</span> <span class="n">ms</span><span class="p">,</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="n">successes</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">ok</span><span class="p">)</span> <span class="k">for</span> <span class="n">ok</span><span class="p">,</span> <span class="n">ms</span><span class="p">,</span> <span class="n">price</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">n</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;empty run&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;pass&quot;</span><span class="p">:</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">successes</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;p95_ms&quot;</span><span class="p">:</span> <span class="n">latencies</span><span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">ceil</span><span class="p">(</span><span class="mf">.95</span><span class="o">*</span><span class="n">n</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span>
+            <span class="s2">&quot;per_success&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span> <span class="o">/</span> <span class="n">successes</span> <span class="k">if</span> <span class="n">successes</span> <span class="k">else</span> <span class="kc">None</span><span class="p">}</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>为什么不同版本各自对随机抽来的十道题跑一遍不够？</p><details><summary>参考解析</summary><p>难度差异会混入版本差异。固定同一批任务、初始状态和预算，记录每题前后变化，单独复查原来成功后来失败的样本。比较多个候选时保留最终未使用的测试集。</p></details>
+<div class="pager"><a href="16-memory.html">← 自适应记忆</a><button type="button" data-done="17" aria-pressed="false">标记学完</button><a href="18-faults.html">→ 可靠性与故障注入</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

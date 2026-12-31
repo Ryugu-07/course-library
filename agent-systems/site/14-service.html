@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网络重连后，按钮还要再点一次吗？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a aria-current="page" data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 14 章　/　编排与服务　·　App Server 与 SDK</div>
+<h1>网络重连后，按钮还要再点一次吗？</h1><div class="lead"><p>开始生成后，网页没有收到确认。刷新页面出现了两份任务。网络层给第二次请求分配新编号很正常，业务层也应该把它当新意图吗？</p></div>
+<p class="goal"><strong>本章学会</strong>　在断线重连后区分重试请求与新任务，找回尚未看到的事件。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">一张取件单和一个阅读位置</h2>
+<p>浏览器按下生成，服务端给这次业务操作分配了回合 1。返回途中断线。网络层重新发起请求，连接号可以变，用户却只点了一次。用同一张取件单就应该查到原来的回合。</p>
+<p>回合启动后，服务端会发一系列事件。客户端在显示第 1 条后又掉线了。重连时还需要告诉服务端最后一条已经处理的序号。这个位置叫<strong>游标</strong>。它告诉服务端从哪里往后补发。</p>
+<p>操作键用来避免多启动一次，游标用来避免再读一遍。前者回答“我是不是已经委托过”，后者回答“我已经看到哪里”。</p>
+
+
+<div class="quiz" data-answer="2" data-hint="一张取件单和一个阅读位置">
+<div class="kicker">轮到你判断</div><p>用户主动点第二次，要求同样的提示再生成一张。该复用什么？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　复用旧操作键</button><button type="button" aria-pressed="false">B　复用线程，另取新操作键</button><button type="button" aria-pressed="false">C　把旧游标清零就行</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 B。</b>同一线程中可以有两次独立委托。提示相同也可能需要新作品。清空游标只会改变读取起点。</p></details></div>
+<div id="concept"><h3>重试和追赶是两条路径</h3>
+<p>开始一项工作时，按线程和操作键查旧记录。若同键同内容，返回原来的 turn。若同键不同内容则报冲突。读取进度时带上最后一条已应用事件的序号，只补更大的序号。只有事件已安全应用，客户端才能推进游标。</p>
+<p>全局序号在按线程过滤后可以出现间隙。只靠间隙不能判定漏消息。真实系统还要定义保留期限，旧游标过期时发快照并交付新的起点。课堂对象只在内存中存活，跨进程恢复要接入第三讲。</p></div>
+<h3>回到实际系统</h3>
+<p>打开 Codex App Server 的官方交互示例，找到 thread/start、turn/start 和之后的通知。区分“请求被接受”和“回合已经结束”。再试着描述同一线程中的两个回合，以及一个回合中可以出现多少次进度事件。</p>
+<p>客户端需要区分连接、请求、操作、回合和事件。一次重连可能替换前两个，却要保住后三个。这里设计的操作键与游标属于课堂服务，不假定真实产品提供完全相同的字段。</p>
+<p class="ref"><a href="https://developers.openai.com/codex/app-server/">对照资料 ↗</a>　App Server 与 SDK　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>保持文本相同，只换操作键。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="n">api</span> <span class="o">=</span> <span class="n">Service</span><span class="p">()</span>
+<span class="n">api</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">,</span> <span class="s2">&quot;r1&quot;</span><span class="p">,</span> <span class="s2">&quot;render&quot;</span><span class="p">)</span>
+<span class="n">api</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">,</span> <span class="s2">&quot;r2&quot;</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="s2">&quot;r1&quot;</span><span class="p">,</span> <span class="s2">&quot;render&quot;</span><span class="p">)</span>
+<span class="k">return</span> <span class="n">api</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="s2">&quot;T&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 14
+python3 mini201.py 14 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  [
+    2,
+    &quot;T&quot;,
+    2,
+    &quot;started&quot;
+  ]
+]</pre></div></div>
+<p>两次都先创建 T 中的 r1，读者已看到第 1 条事件。A 重发 r1，增量为空。B 换成 r2，出现第 2 条 started。改用原键但换 prompt，确认冲突。再发给另一个线程，确认 T 的客户端读不到它。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/app-server-protocol/src/protocol/v2/turn.rs#L331-L392">openai/codex <span>↗</span></a><small>cfbdbdcc4　·　L331–392</small><code>codex-rs/app-server-protocol/src/protocol/v2/turn.rs</code></div>
+<p>比较 <code>TurnSteerParams.expected_turn_id</code> 与 <code>TurnInterruptParams</code>。前者带当前回合的前置条件，后者也指明线程和回合。设想两条来自旧 UI 的请求晚到，为什么不能依靠“当前窗口里显示的是谁”来决定目标？</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 14</code>。先读测试，补齐 <code>Service.start</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 14</pre>
+<details><summary>先读本章测试 · test_14</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_14</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="n">api</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">Service</span><span class="p">()</span>
+    <span class="n">api</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;1&quot;</span><span class="p">,</span> <span class="s2">&quot;a&quot;</span><span class="p">)</span>
+    <span class="n">api</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="s2">&quot;1&quot;</span><span class="p">,</span> <span class="s2">&quot;a&quot;</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">api</span><span class="o">.</span><span class="n">after</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">[])</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">api</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="s2">&quot;1&quot;</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">14</span><span class="p">),</span> <span class="p">[])</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>先按线程和操作键查 ops。已有内容冲突就报错，相同就返回旧回合。仅对新操作递增回合号并追加事件。</p></details>
+<details><summary>核对参考实现 · Service</summary><div class="codeblock"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Service</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ops</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">start</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thread</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">prompt</span><span class="p">):</span>
+        <span class="n">prior</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">thread</span><span class="p">,</span> <span class="n">key</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">prior</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">prior</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">prompt</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;operation conflict&quot;</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">prior</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">turn</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ops</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ops</span><span class="p">[</span><span class="n">thread</span><span class="p">,</span> <span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">turn</span><span class="p">,</span> <span class="n">prompt</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">thread</span><span class="p">,</span> <span class="n">turn</span><span class="p">,</span> <span class="s2">&quot;started&quot;</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">turn</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">after</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">thread</span><span class="p">,</span> <span class="n">cursor</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">events</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">thread</span> <span class="ow">and</span> <span class="n">e</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">cursor</span><span class="p">]</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>能直接把提示词文本当成操作键吗？</p><details><summary>参考解析</summary><p>两次有意生成的提示词可能逐字相同。为每次明确的新意图创建键，传输重试才复用。文本摘要适合检查同一个键是否被用于不同载荷。</p></details>
+<div class="pager"><a href="13-gateway.html">← Agent gateway</a><button type="button" data-done="14" aria-pressed="false">标记学完</button><a href="15-context.html">→ Context engineering</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

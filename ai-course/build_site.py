@@ -80,6 +80,12 @@ COURSE = [
     ("專題 · 形式化驗證", [
         ("20-lean-proves.md", "20 · Lean 證明了什麼"),
     ]),
+    ("专题 · 现代模型的计算成本", [
+        ("21-hybrid-attention.md", "21 · 长上下文与混合注意力"),
+        ("22-speculative.md", "22 · 多词元预测与推测解码"),
+        ("23-optimizer-memory.md", "23 · 低精度训练与优化器状态"),
+        ("24-kv-offload.md", "24 · KV 缓存与跨层级搬运"),
+    ]),
     ("实验室", [
         ("labs.md", "实验总览（lab01–lab10）"),
     ]),
@@ -131,7 +137,7 @@ PAGE_TMPL = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · {site_title}</title>
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261231">
 <link rel="stylesheet" href="assets/pygments.css">{learning_head}
 <script>
 (function() {{
@@ -187,7 +193,7 @@ def learning_assets(src: str):
         scripts.append(f'<script defer src="assets/learning/research-renderer.js?v={version}"></script>')
     for name in names:
         version = ""
-        if name.startswith("research-"):
+        if name.startswith("research-") or name == "model-systems":
             digest = hashlib.sha256((SHARED / "labs" / f"{name}.js").read_bytes()).hexdigest()[:12]
             version = f"?v={digest}"
         scripts.append(f'<script defer src="assets/learning/labs/{name}.js{version}"></script>')
@@ -289,11 +295,24 @@ def main():
         src = ROOT / "tools" / asset
         if src.exists():
             shutil.copy(src, SITE / "assets" / asset)
+    # Copy only the registered lessons' dependencies. Shared projects include large
+    # unrelated datasets that should never be bundled into this site by a rebuild.
     learning_dst = SITE / "assets" / "learning"
-    if learning_dst.exists():
-        shutil.rmtree(learning_dst)
-    if SHARED.exists():
-        shutil.copytree(SHARED, learning_dst)
+    (learning_dst / "labs").mkdir(parents=True, exist_ok=True)
+    sources = [(LECTURES / name).read_text(encoding="utf-8")
+               for name, _ in flat_lectures() if (LECTURES / name).is_file()]
+    lab_names = {lab for text in sources for lab in LEARNING_LAB_RE.findall(text)}
+    for asset in ("learning.js", "learning.css", "research-renderer.js"):
+        shutil.copyfile(SHARED / asset, learning_dst / asset)
+    for lab in sorted(lab_names):
+        asset = Path("labs") / (lab + ".js")
+        shutil.copyfile(SHARED / asset, learning_dst / asset)
+    projects = {project for text in sources
+                for project in re.findall(r"assets/learning/projects/([a-z0-9-]+)/", text)}
+    for project in sorted(projects):
+        rel = Path("projects") / project
+        shutil.copytree(SHARED / rel, learning_dst / rel, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
     # 图片：把 images/ 源目录整体拷进 site/assets/img/（GPT/matplotlib 生成的插图放这里）
     img_src = ROOT / "images"
     if img_src.exists():

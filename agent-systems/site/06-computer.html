@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>截图上的一点，落在了哪里？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a aria-current="page" data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 06 章　/　实时与多模态　·　Computer use</div>
+<h1>截图上的一点，落在了哪里？</h1><div class="lead"><p>同一个预览按钮，在截图里是像素坐标 (400, 200)，在窗口中却要点 (250, 130)。把截图直接交给鼠标，会点到另一个控件。</p></div>
+<p class="goal"><strong>本章学会</strong>　把局部截图的像素坐标换到窗口坐标，并检查这幅画面还能不能用。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">先找到裁剪框的左上角</h2>
+<p>把窗口想成贴在桌面上的方格纸。裁下来的截图把左上角重新叫作零点，鼠标却还在原来的方格纸上移动。设备又可能用两个图像像素绘制一个逻辑单位。</p>
+<p>先把横向 400 像素换成 200 个逻辑单位，再加上裁剪框左边的 50，得到 250。纵向同理，200 除以 2 加 30，得到 130。最后把这个点与按钮的边界比较。</p>
+<p>现在滚动一行。屏幕上的点还是那个点，但它下面的对象已经换了。给截图附上<strong>帧号</strong>，表示当时看到的界面版本。提交时还要核对帧号。</p>
+<div class="simulation" data-sim="6"></div>
+
+<div class="quiz" data-answer="3" data-hint="先找到裁剪框的左上角">
+<div class="kicker">轮到你判断</div><p>截图横坐标换成 420，其他值不变，按钮横向覆盖从 240 到 260，右端不含。结果如何？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　落在按钮正中</button><button type="button" aria-pressed="false">B　恰好在右边，所以允许</button><button type="button" aria-pressed="false">C　恰好到 260，拒绝</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 C。</b>420 除以 2 再加 50 等于 260。右端点属于邻接区域。把左右两个控件都写成闭区间，会让这一点同时属于两者。</p></details></div>
+<div id="concept"><h3>坐标变换也有版本</h3>
+<p>本例裁剪原点是逻辑坐标 (50,30)，每个逻辑单位占两个像素。先把截图像素除以 2，再加偏移，得到 (250,130)。若原点也用像素表示，则应当先相加再除。输入需要携带单位、显示器、窗口和帧号。</p>
+<p>按钮用左闭右开矩形 [240,260) × [120,140) 表示，右边界归给相邻区域。即使变换正确，滚动也可能让原位置代表完全不同的按钮。提交前拒绝过期帧，重新获取目标。静态页面可用窗口版本或关键区域变化替代每帧递增的序号，避免动画导致永久无法执行。</p></div>
+<h3>回到实际系统</h3>
+<p>读官方 Computer Use 指南中截图、动作和新观察的顺序。找一张无隐私信息的本地界面，在系统截图工具里裁出一块区域，记下原点和像素宽度。把窗口宽度与图片宽度分开记。课程只在虚拟画布上验证坐标。</p>
+<p>把一次调用拆成定位、确认当前界面、执行、重新观察。新画面中应出现预期变化，例如预览面板打开。收到点击 API 的成功返回，尚不能证明面板出现。</p>
+<p class="ref"><a href="https://developers.openai.com/api/docs/guides/tools-computer-use/">对照资料 ↗</a>　Computer use　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>让窗口在提交前刷新。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="k">return</span> <span class="n">locate</span><span class="p">((</span><span class="mi">400</span><span class="p">,</span> <span class="mi">200</span><span class="p">),</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="mi">7</span><span class="p">,</span> <span class="p">(</span><span class="mi">240</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">260</span><span class="p">,</span> <span class="mi">140</span><span class="p">))</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 6
+python3 mini201.py 6 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  250.0,
+  130.0
+]</pre></div><div><b>B　改变条件</b><pre class="output">null</pre></div></div>
+<p>A 的当前帧与观察帧都是 7，返回一对逻辑坐标。B 只把当前帧换成 8，返回 null。把 x 从 400 改到 420，算一遍为什么边界也会拒绝。再给 locate 增加一个目标窗口 ID 检查。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/openai/openai-python/blob/3b72e6a13e23e746405fd3fe0b30746cda2c5532/src/openai/types/responses/computer_action.py#L24-L45">openai/openai-python <span>↗</span></a><small>3b72e6a13　·　L24–45</small><code>src/openai/types/responses/computer_action.py</code></div>
+<p>核对 <code>Click</code> 的坐标和按钮字段，再对照 <a href="https://github.com/openai/openai-agents-python/blob/2f244af56b428f6252d44d8fd076a3a64b3583ec/src/agents/computer.py#L17-L36">Agents SDK 的 Computer 接口</a>。哪一端知道截图和实际屏幕的比例？这个类型本身没有实现坐标变换，适配器需要自己核对。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 06</code>。先读测试，补齐 <code>locate</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 6</pre>
+<details><summary>先读本章测试 · test_06</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_06</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">250</span><span class="p">,</span> <span class="mi">130</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertIsNone</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="kc">True</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertIsNone</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">locate</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)))</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>遇到过期帧或无效比例先返回 None。分别换算两个坐标，用左闭右开规则检查四条边，再返回坐标对。</p></details>
+<details><summary>核对参考实现 · locate</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">locate</span><span class="p">(</span><span class="n">pixel</span><span class="p">,</span> <span class="n">crop</span><span class="p">,</span> <span class="n">scale</span><span class="p">,</span> <span class="n">frame</span><span class="p">,</span> <span class="n">current</span><span class="p">,</span> <span class="n">box</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">frame</span> <span class="o">!=</span> <span class="n">current</span> <span class="ow">or</span> <span class="n">scale</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">(</span><span class="n">offset</span> <span class="o">+</span> <span class="n">pt</span> <span class="o">/</span> <span class="n">scale</span> <span class="k">for</span> <span class="n">pt</span><span class="p">,</span> <span class="n">offset</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">pixel</span><span class="p">,</span> <span class="n">crop</span><span class="p">))</span>
+    <span class="n">left</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">bottom</span> <span class="o">=</span> <span class="n">box</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span> <span class="k">if</span> <span class="n">left</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="o">&lt;</span> <span class="n">right</span> <span class="ow">and</span> <span class="n">top</span> <span class="o">&lt;=</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="n">bottom</span> <span class="k">else</span> <span class="kc">None</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>两次画面完全相同，是否足以认定上次点击没有效果？</p><details><summary>参考解析</summary><p>后台任务可能已开始，界面尚未刷新。先找任务 ID 或状态变化，再决定是否重试。没有幂等键的提交按钮尤其需要这一步。</p></details>
+<div class="pager"><a href="05-durable.html">← Durable execution</a><button type="button" data-done="6" aria-pressed="false">标记学完</button><a href="07-skydive.html">→ Skydive 与实时接管</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

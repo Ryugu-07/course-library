@@ -223,3 +223,5 @@ batch / offload与cache设置 / 输出尺寸:
 - [Turbo LICENSE](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo/blob/main/LICENSE)：本轮读到定义与授权等正文；基础版、Turbo、PE、附加工具和托管服务不能仅凭相似名字假定许可相同，实际使用按各组件条款核对。
 
 下一步回到[工作流实验室](workflows.html)，用同一份五层依赖账本保存你自己的运行证据。
+
+[接着练习只改一处](24-ideogram-edit.html)　换一套模型和参考图接口，分别检查改动成功与局部保真。

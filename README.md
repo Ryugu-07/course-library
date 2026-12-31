@@ -39,8 +39,9 @@ start-courses.bat
 ### 理工课程
 
 - `agent-lab`：从最小 SWE Agent 到现代编程智能体
-- `ai-course`：AI 原理、工程、研究与实验课程
-- `comfyUI-course`：ComfyUI、扩散模型与 AIGC 工作流课程
+- `agent-systems`：[现代 Agent 系统工程](agent-systems/site/index.html)，[入门练习](agent-systems/site/start.html)、20 章源码研读、离线 Python 练习与五项综合实践
+- `ai-course`：AI 原理、工程、研究与实验课程，含[现代模型的计算成本四讲](ai-course/site/21-hybrid-attention.html)
+- `comfyUI-course`：ComfyUI、扩散模型与 AIGC 工作流课程，含[精细编辑](comfyUI-course/site/24-ideogram-edit.html)与[采样加速](comfyUI-course/site/25-forecast-cache.html)
 - `math-course`：本科数学课程资料库
 - `grad-math`：研究生数学与资格考试课程资料库
 - `physics-course`：本科与研究生物理、实验测量、计算物理及前沿基础课程
@@ -82,7 +83,7 @@ python3 tools/learning_coverage.py --remaining
 python3 tools/check_external_links.py med-course/lectures clinic-course/lectures
 ```
 
-不传课程名时，`rebuild_all.py` 会重建全部 22 个课程站点及文史社会阅读区；若页面除了“构建于”时间外没有变化，它会保留原文件，避免无意义的全站差异。结构审查会检查本地资源、重复 ID、图片替代文本、SVG、ComfyUI 工作流 JSON，以及被错误渲染成普通段落的 Markdown 列表。`learning_coverage.py` 从十二站生成器的 `COURSE` 注册表读取正式讲义，分别统计数学/物理/AI、地球系统、自动控制/电气电子/材料/机械，以及光电/微电子/计算机科学中已达到完整“学习层 + 交互实验”契约的页面；各站导论、实验索引和课程显式排除的非核心页不进入分母。
+不传课程名时，`rebuild_all.py` 会重建全部 23 个课程站点及文史社会阅读区；若页面除了“构建于”时间外没有变化，它会保留原文件，避免无意义的全站差异。结构审查会检查本地资源、重复 ID、图片替代文本、SVG、ComfyUI 工作流 JSON，以及被错误渲染成普通段落的 Markdown 列表。`learning_coverage.py` 从十二站生成器的 `COURSE` 注册表读取正式讲义，分别统计数学/物理/AI、地球系统、自动控制/电气电子/材料/机械，以及光电/微电子/计算机科学中已达到完整“学习层 + 交互实验”契约的页面；各站导论、实验索引和课程显式排除的非核心页不进入分母。
 
 ## Mac 端更新仓库
 
@@ -106,6 +107,6 @@ Build command: python tools/build_public_site.py
 Build output directory: public
 ```
 
-构建器会把 22 个已生成课程站点和文史哲分馆汇总到 `public/`，同时检查 Cloudflare Pages 的文件数量和单文件大小限制。GitHub Actions 会在每次推送和拉取请求时重建、审查并验证这份发布产物。
+构建器会把 23 个已生成课程站点和文史哲分馆汇总到 `public/`，同时检查 Cloudflare Pages 的文件数量和单文件大小限制。GitHub Actions 会在每次推送和拉取请求时重建、审查并验证这份发布产物。
 
 推荐把自定义域名设为 `course.hhzi.eu.cc`，以免影响现有的 `medusa.hhzi.eu.cc`。课程完全是静态内容，阅读进度仍保存在每台设备各自的浏览器中，不会跨设备同步。

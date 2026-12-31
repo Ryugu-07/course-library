@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两台机器都说自己完成了渲染 · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a aria-current="page" data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 12 章　/　编排与服务　·　分布式执行器</div>
+<h1>两台机器都说自己完成了渲染</h1><div class="lead"><p>本地显卡失联，云端接替。八秒后本地机器又回来了，它上传的旧样片比云端更早到。究竟哪一个文件能被标为正式结果？</p></div>
+<p class="goal"><strong>本章学会</strong>　让两台机器接力渲染，同时防住原机器的迟到结果。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">借出去五秒的发布权</h2>
+<p>第一块显卡 A 从第 0 秒开始渲染。协调者只承诺在第 5 秒之前承认它的结果。这段有期限的资格叫<strong>租约</strong>。第 4 秒 A 失联了，我们仍不能假定它已经停止工作。</p>
+<p>到第 5 秒，B 可以拿到第二张资格证。A 恰好在第 6 秒上传了旧图，B 在第 7 秒上传新图。如果谁来得早就用谁，A 仍会赢。发布端应先拿来证件，对照当前资格，再决定是否把这张图标为可用。</p>
+<p>机器名字还不够。同名机器重启后也可能接到新一轮工作，因此每次授权都要带一个递增序号。</p>
+<div class="simulation" data-sim="12"></div>
+
+<div class="quiz" data-answer="3" data-hint="借出去五秒的发布权">
+<div class="kicker">轮到你判断</div><p>A 在第 5 秒整带第一张证件回来，此时还没有别的机器接手。能发布吗？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　能，仍是当前机器</button><button type="button" aria-pressed="false">B　能，只要文件完整</button><button type="button" aria-pressed="false">C　不能，租期已到</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 C。</b>租期覆盖 0 到 5 秒之前。没有接手者只说明任务尚待安排，旧租约不会自动延长。</p></details></div>
+<div id="concept"><h3>租约过期只能撤销资格</h3>
+<p>A 在第 0 秒取得编号 1，租期为左闭右开的 [0,5)。第 5 秒起协调者可以把资格转给 B。A 仍有可能在算。发布端只接受与当前工作者、租约序号和有效期同时相符的结果。这个递增序号通常叫 fencing token。</p>
+<p>示范使用单协调者时钟，写入判断没有中途等待。真实多进程服务必须让最终存储端原子检查编号并提交。若先覆盖公共文件、再向协调者报告，旧文件已经破坏了新结果。计算还是可能重复，资格检查只限制发布。</p></div>
+<h3>回到实际系统</h3>
+<p>从 ComfyUI 服务端路由读 prompt 入队、queue 状态与 history 回查。再打开 <a href="https://github.com/Comfy-Org/ComfyUI/blob/efec4b05cdedf766eaa4cb76135dc22fc35a6a48/server.py#L1176-L1199">接收请求的代码</a>。接收请求、开始推理、写完输出是三个时间点。跨机分配之前先匹配模型、节点版本、显存和素材可见性。</p>
+<p>用同一份素材清单设计一个任务 ID。每次执行尝试另取编号，先把候选产物写到独立位置。即使工作者无法相互通信，也不让它们写同一个最终路径。</p>
+<p class="ref"><a href="https://docs.comfy.org/development/comfyui-server/comms_routes">对照资料 ↗</a>　分布式执行器　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>让第二台机器恰好在到期时认领。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="n">worker</span> <span class="o">=</span> <span class="n">Lease</span><span class="p">()</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">worker</span><span class="o">.</span><span class="n">claim</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">worker</span><span class="o">.</span><span class="n">claim</span><span class="p">(</span><span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="mi">5</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="k">return</span> <span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">worker</span><span class="o">.</span><span class="n">finish</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">&quot;old&quot;</span><span class="p">),</span> <span class="n">worker</span><span class="o">.</span><span class="n">finish</span><span class="p">(</span><span class="s2">&quot;B&quot;</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="s2">&quot;new&quot;</span><span class="p">),</span> <span class="n">worker</span><span class="o">.</span><span class="n">value</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 12
+python3 mini201.py 12 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  1,
+  null,
+  false,
+  false,
+  null
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  1,
+  2,
+  false,
+  true,
+  &quot;new&quot;
+]</pre></div></div>
+<p>A 组在第 4 秒尝试交接，第二台拿不到资格，到第 6 秒原资格也已过期，两份结果都拒绝。B 组在第 5 秒认领，得到编号 2，旧结果被拒绝，新结果可以提交。尝试让同名 GPU 再次认领，测试旧编号是否仍被拦住。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/Comfy-Org/ComfyUI/blob/efec4b05cdedf766eaa4cb76135dc22fc35a6a48/execution.py#L1416-L1464">Comfy-Org/ComfyUI <span>↗</span></a><small>efec4b05c　·　L1416–1464</small><code>execution.py</code></div>
+<p>读 <code>PromptQueue.get</code> 如何把条目从堆移到 currently_running，再找 <code>task_done</code>。找出保护队列的锁和计数器。它们解决进程内协作，不能从中推断跨机租约或故障接管已经实现。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 12</code>。先读测试，补齐 <code>Lease.finish</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 12</pre>
+<details><summary>先读本章测试 · test_12</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_12</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="n">l</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">Lease</span><span class="p">()</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">l</span><span class="o">.</span><span class="n">claim</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">l</span><span class="o">.</span><span class="n">claim</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertFalse</span><span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">finish</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">&quot;old&quot;</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertTrue</span><span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">finish</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">&quot;new&quot;</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertFalse</span><span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">finish</span><span class="p">(</span><span class="s2">&quot;A&quot;</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">&quot;again&quot;</span><span class="p">))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="s2">&quot;new&quot;</span><span class="p">)</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>先拒绝空产物、已发布和超时，再同时比较机器与序号。通过后只写一次 value，失败分支要保持原值。</p></details>
+<details><summary>核对参考实现 · Lease</summary><div class="codeblock"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Lease</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">owner</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">until</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">claim</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">worker</span><span class="p">,</span> <span class="n">now</span><span class="p">,</span> <span class="n">ttl</span><span class="p">,</span> <span class="n">capable</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">capable</span> <span class="ow">or</span> <span class="n">ttl</span> <span class="o">&lt;=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">now</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">until</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">owner</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">until</span> <span class="o">=</span> <span class="n">worker</span><span class="p">,</span> <span class="n">now</span> <span class="o">+</span> <span class="n">ttl</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seq</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">seq</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">finish</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">worker</span><span class="p">,</span> <span class="n">seq</span><span class="p">,</span> <span class="n">now</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">now</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">until</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">owner</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">seq</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="n">worker</span><span class="p">,</span> <span class="n">seq</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">return</span> <span class="kc">True</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>没有有效结果，是否应该放宽校验来尽快交付？</p><details><summary>参考解析</summary><p>要重新认领或重新验证候选结果。过期产物可以留作待审素材，不能偷偷冒充新尝试。租约太短时记录心跳和排队时间，再据此调整续约策略。</p></details>
+<div class="pager"><a href="11-a2a.html">← Agent-to-Agent</a><button type="button" data-done="12" aria-pressed="false">标记学完</button><a href="13-gateway.html">→ Agent gateway</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

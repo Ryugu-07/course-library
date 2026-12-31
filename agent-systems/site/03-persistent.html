@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关掉窗口，谁记得下一步？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a aria-current="page" data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 03 章　/　自主执行　·　Persistent agent</div>
+<h1>关掉窗口，谁记得下一步？</h1><div class="lead"><p>你在笔记本点了暂停。工作站刚恢复网络，拿着五分钟前的报告，准备把任务改成完成。为什么最后写入的那个可能是错的？</p></div>
+<p class="goal"><strong>本章学会</strong>　跟着两个进程的读写顺序，找出谁正在覆盖新的用户意图。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">写回前再问一句，原来那一行还在吗</h2>
+<p>小周和小林同时打开作业单，都看到“版本 1，检查已通过”。小周要写“可以交付”，小林刚收到老师通知，要写“先暂停”。如果两边都直接保存，最后按键的人决定结果，老师的指令可能消失。</p>
+<p><strong>检查点</strong>就是下次启动时足以继续工作的记录。把版本号跟着记录带走，小林提交的条件是“仍然为 1”，条件成立后数据库把它更新为 2。小周带着旧的 1 回来，匹配的行数就是零。</p>
+<p>注意区分两个编号。上一章的修订号标识作品，这里的版本号标识任务记录。即使作品没改，暂停一次也会改变任务记录的版本。</p>
+
+
+<div class="quiz" data-answer="3" data-hint="写回前再问一句，原来那一行还在吗">
+<div class="kicker">轮到你判断</div><p>小周重读到了版本 2 的暂停，下一步是哪一个？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　直接把自己的版本也改成 2 后覆盖</button><button type="button" aria-pressed="false">B　删除暂停记录</button><button type="button" aria-pressed="false">C　让当前工作停下，等待新的恢复意图</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 C。</b>检测冲突的目的是让旧进程重新理解最新状态。把版本号抄成新值只会绕过这次提醒。暂停可能先于任何作品修改发生。</p></details></div>
+<div id="concept"><h3>用条件更新拦住旧进程</h3>
+<p>恢复时读到版本 1。保存时要求行的版本仍是 1，在同一条 SQL 中加一。若另一个进程抢先写入，旧进程的更新影响零行。这种乐观并发控制允许读者并行，在提交时裁决冲突。若比较和写入拆成两条无保护的语句，中间就可能被抢写。</p>
+<p>保存目标、阶段、预算和回执等恢复所需的最小事实。大文件保存引用与版本。数据库中只留最新行可解决覆盖问题，却无法回放完整历史。需要追溯时另加有序事件日志，并与快照一起提交。</p></div>
+<h3>回到实际系统</h3>
+<p>回到<a href="../../agent-lab/site/course/12-sessions-threads.html">基础课第 12 章</a>，把“能翻到旧对话”“能从某一步继续”和“关闭窗口后仍有人运行”分成三列。看 LangGraph 的持久化说明，标出 thread 与 checkpoint 的用途。关闭客户端不会凭空产生后台执行器。</p>
+<p>本节把后台进程、调度器和持久化状态分开。进程可以全部退出，只要下次启动读得到已提交的检查点，仍可恢复。跨天自动推进还需要负责唤醒的运行环境。</p>
+<p class="ref"><a href="https://docs.langchain.com/oss/python/langgraph/persistence">对照资料 ↗</a>　Persistent agent　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>让另一个连接先写入暂停。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="n">checkpoint</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;step&quot;</span><span class="p">:</span> <span class="s2">&quot;tested&quot;</span><span class="p">})</span>
+<span class="k">with</span> <span class="n">closing</span><span class="p">(</span><span class="n">connect</span><span class="p">(</span><span class="n">path</span><span class="p">))</span> <span class="k">as</span> <span class="n">other</span><span class="p">:</span>
+    <span class="n">rev</span><span class="p">,</span> <span class="n">state</span> <span class="o">=</span> <span class="n">resume</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">b</span><span class="p">:</span>
+        <span class="n">checkpoint</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">,</span> <span class="n">rev</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;step&quot;</span><span class="p">:</span> <span class="s2">&quot;paused&quot;</span><span class="p">})</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">checkpoint</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">,</span> <span class="n">rev</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;step&quot;</span><span class="p">:</span> <span class="s2">&quot;reported&quot;</span><span class="p">})</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">&quot;conflict&quot;</span><span class="p">,</span> <span class="n">resume</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">state</span><span class="p">,</span> <span class="n">resume</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="s2">&quot;T&quot;</span><span class="p">)</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 3
+python3 mini201.py 3 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  {
+    &quot;step&quot;: &quot;tested&quot;
+  },
+  [
+    2,
+    {
+      &quot;step&quot;: &quot;reported&quot;
+    }
+  ]
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  &quot;conflict&quot;,
+  [
+    2,
+    {
+      &quot;step&quot;: &quot;paused&quot;
+    }
+  ]
+]</pre></div></div>
+<p>A 在第二个连接中恢复 tested，写回 reported。B 在它读完之后插入一次暂停，旧更新应当抛出冲突，重读版本 2 的 paused。把 UPDATE 的版本条件挪到 Python 里提前判断，画出会出错的交错顺序。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/langchain-ai/langgraph/blob/0c679ad980faf1102a74e78e9ac975061f06debc/libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py#L134-L168">langchain-ai/langgraph <span>↗</span></a><small>0c679ad98　·　L134–168</small><code>libs/checkpoint-sqlite/langgraph/checkpoint/sqlite/__init__.py</code></div>
+<p>看 <code>SqliteSaver.setup</code> 给 checkpoints 和 writes 建的复合主键。前者含 thread、namespace 和 checkpoint，后者还区分任务和写入序号。再跳到 <code>get_tuple</code>，比较指定历史版本与只给线程两种读法。本课为演示冲突只保留一行。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 03</code>。先读测试，补齐 <code>checkpoint</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 3</pre>
+<details><summary>先读本章测试 · test_03</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_03</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">checkpoint</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;a&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">}),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">checkpoint</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">resume</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="s2">&quot;x&quot;</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;a&quot;</span><span class="p">:</span> <span class="mi">1</span><span class="p">}))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span> <span class="p">(</span><span class="s2">&quot;conflict&quot;</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;step&quot;</span><span class="p">:</span> <span class="s2">&quot;paused&quot;</span><span class="p">})))</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>首次写入用版本 1。后续把预期版本放进 UPDATE 的 WHERE 条件，同时递增版本。检查受影响行数，零行就抛出冲突。</p></details>
+<details><summary>核对参考实现 · connect,checkpoint,resume</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">connect</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">db</span> <span class="o">=</span> <span class="n">sqlite3</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">db</span><span class="o">.</span><span class="n">executescript</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
+<span class="s2">        CREATE TABLE IF NOT EXISTS goals(</span>
+<span class="s2">            id TEXT PRIMARY KEY, version INTEGER, body TEXT);</span>
+<span class="s2">        CREATE TABLE IF NOT EXISTS inbox(</span>
+<span class="s2">            source TEXT, event TEXT, slot INTEGER, PRIMARY KEY(source,event,slot));</span>
+<span class="s2">        CREATE TABLE IF NOT EXISTS receipts(</span>
+<span class="s2">            id TEXT PRIMARY KEY, payload TEXT);</span>
+<span class="s2">        CREATE TABLE IF NOT EXISTS quota(</span>
+<span class="s2">            tenant TEXT PRIMARY KEY, remaining INTEGER);</span>
+<span class="s2">    &quot;&quot;&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">db</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">checkpoint</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">expected</span><span class="p">,</span> <span class="n">body</span><span class="p">):</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">body</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">with</span> <span class="n">db</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">expected</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">tx</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;INSERT OR IGNORE INTO goals VALUES (?,1,?)&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">raw</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">tx</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;UPDATE goals SET version=version+1,body=? WHERE id=? AND version=?&quot;</span><span class="p">,</span>
+                            <span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">expected</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">tx</span><span class="o">.</span><span class="n">rowcount</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;stale checkpoint&quot;</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">expected</span> <span class="o">+</span> <span class="mi">1</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">resume</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">key</span><span class="p">):</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">&quot;SELECT version,body FROM goals WHERE id=?&quot;</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span> <span class="k">if</span> <span class="n">row</span> <span class="k">else</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">{})</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>冲突后能否把期望版本改成 2 再原样重发？</p><details><summary>参考解析</summary><p>这样会用合法版本覆盖暂停。需要重读新状态、重新检查意图和权限。若要支持手动恢复，让恢复本身成为独立事件。</p></details>
+<div class="pager"><a href="02-effort.html">← Thinking effort</a><button type="button" data-done="3" aria-pressed="false">标记学完</button><a href="04-bot.html">→ Bot 与事件</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

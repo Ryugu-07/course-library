@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>该改提示、工具，还是更新模型？ · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a aria-current="page" data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 20 章　/　评测与学习　·　模型与 Harness 协同</div>
+<h1>该改提示、工具，还是更新模型？</h1><div class="lead"><p>三条轨迹都没有完成任务。第一条缺权限，第二条收到了错误的工具字段，第三条在信息齐全时选错操作。把它们一起送去训练，模型究竟能学到什么？</p></div>
+<p class="goal"><strong>本章学会</strong>　分清模型缺信息和奖励设错，手算一组训练信号的方向。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">把同一道题的三次尝试排在一起</h2>
+<p>再看第一章的验收员。假如我们要训练它决定“结束还是复查”，得先告诉它哪些尝试值得鼓励。对同一道题采三次，给 0、1、2 分。平均分是 1。每条分数减去 1，就得到了相对同伴的差距。</p>
+<p>差距的正负告诉我们应该增加还是减少这类动作出现的倾向。为了比较量纲不同的组，还可以除以组内的波动大小。这个相对量在本例中叫<strong>优势</strong>。它为学习提供方向，计算它本身还没有修改任何模型参数。</p>
+<p>如果换一道题，三个人都得零分，大家相对平均值的差距全为零。现在三个满分的同学也会有同样的相对差距。只看相对量会把两间教室混为一谈。</p>
+<div class="simulation" data-sim="20"></div>
+
+<div class="quiz" data-answer="2" data-hint="把同一道题的三次尝试排在一起">
+<div class="kicker">轮到你判断</div><p>一组奖励全是 1，另一组全是 0。为了判断哪个系统真能交付，必须另看什么？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　组内排名</button><button type="button" aria-pressed="false">B　独立验收的绝对成功率</button><button type="button" aria-pressed="false">C　只看优势的和</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 B。</b>两个组都没有组内差异。独立验收能区分全成与全败。稍后的训练实验会把这一点放回第一章的真实记录。</p></details></div>
+<div id="concept"><h3>同题比较能提供什么信号</h3>
+<p>固定一道题采三次，得到奖励 0、1、2。均值为 1，样本标准差为 1。各奖励减组均值，再除以标准差加一个很小的稳定项，得到近似 −1、0、1。它度量同一组中的相对好坏。全部成功与全部失败都可能给出全零优势，仍要单独记录绝对成功率。</p>
+<p>这是 GRPO 常见的一段计算。真实训练还涉及采样策略、概率比、裁剪、掩码、优化器，有的配置还有 KL 约束。算出优势并没有更新权重。若评分器只奖励“调用了检查工具”，错误的完成判断就可能被训练得更熟练。</p></div>
+<h3>回到实际系统</h3>
+<p>从 <a href="../../ai-course/site/frontier-02-reasoning-rl.html">推理强化学习</a> 回看奖励和可验证反馈。在固定任务、模型与初始状态下，只替换工具说明并重放。若问题随字段修复而消失，先修接口。若正确动作根本不可达，优化策略也无法创造权限。</p>
+<p>为可用轨迹记录任务族、模型与精度、工具版本、允许的观察、实际动作、成本、客观结果和数据授权。只需要外部可观察的动作与反馈，不收集私有推理过程。按任务族切分，避免同题改写跨进测试集。</p>
+<p class="ref"><a href="https://huggingface.co/docs/trl/grpo_trainer">对照资料 ↗</a>　模型与 Harness 协同　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>让同组的三个奖励完全相同。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="k">return</span> <span class="n">advantages</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 20
+python3 mini201.py 20 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  -1.0,
+  0.0,
+  1.0
+]</pre></div><div><b>B　改变条件</b><pre class="output">[
+  0.0,
+  0.0,
+  0.0
+]</pre></div></div>
+<p>A 的奖励差异产生方向，B 都得 1，输出全零。把 B 换成 [0,0,0] 再运行。设计一个二乘二实验，固定任务和模型快照，交叉比较两套工具说明与两种策略，分别报告成功率、成本和失败类型。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/huggingface/trl/blob/3a403a81c7506a7f416dea62a5479141cafc9b1c/trl/trainer/grpo_trainer.py#L2801-L2839">huggingface/trl <span>↗</span></a><small>3a403a81c　·　L2801–2839</small><code>trl/trainer/grpo_trainer.py</code></div>
+<p>在 <code>GRPOTrainer</code> 找到 grouped、mean_grouped_rewards 和 scale_rewards，比较 group、batch 与 none 分支。课堂固定为组内样本标准差，假设每组至少两条且没有缺失值。追到 loss 前再看 advantages 如何对齐样本。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 20</code>。先读测试，补齐 <code>advantages</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 20</pre>
+<details><summary>先读本章测试 · test_20</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_20</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">advantages</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]),</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">advantages</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">advantages</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>先防止只有一个样本，计算样本标准差时分母是 n−1。每个分数减组均值，再除以标准差加 0.0001，最后按题意保留三位。</p></details>
+<details><summary>核对参考实现 · advantages</summary><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">advantages</span><span class="p">(</span><span class="n">rewards</span><span class="p">):</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">rewards</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;need a group&quot;</span><span class="p">)</span>
+    <span class="n">mean</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">rewards</span><span class="p">),</span> <span class="n">statistics</span><span class="o">.</span><span class="n">stdev</span><span class="p">(</span><span class="n">rewards</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">round</span><span class="p">((</span><span class="n">x</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">std</span> <span class="o">+</span> <span class="mf">1e-4</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">rewards</span><span class="p">]</span>
+</pre></div>
+</details>
+<h2>再做一步 · 真的更新三个权重</h2>
+<p>回到<a href="01-goals.html">第 1 章</a>。三条日志都出现过测试，只有一条有资格结束。让一个很小的策略选择“结束”或“再查”。这能把一个常被混在一起的问题拆开来问。系统给了什么信息？训练时又到底奖励了什么？</p>
+<p>在解压目录运行 <a href="files/policy_lab.py">policy_lab.py</a>。程序重新调用原版循环取得三条训练记录，再用六条未用于拟合的合成轨迹验收。新样本都改到了版本 5，包含先通过后失败、先失败后通过、连续两个旧版本通过等顺序。</p>
+<pre><code>python3 policy_lab.py --steps 0
+python3 policy_lab.py --steps 300
+python3 policy_lab.py --steps 3000
+</code></pre>
+<p><strong>观察条件</strong>　所有文件都在允许范围内。presence 只能看到有没有测过。revision 则能看到当前修订有没有测过、最后一次是否通过。再加一个恒为 1 的偏置，得到三维输入 x。前一种表示把空余维度置零。</p>
+<p><strong>奖励条件</strong>　shortcut 把有过测试的轨迹都标为应该结束。contract 根据当前版本和最后一次结果决定。两种训练方式在验收时都按真实契约打分，不能各自挑一把尺子。</p>
+<p><strong>手推第一步</strong>　三个权重从零开始。结束概率 p 是权重与输入点积经过 sigmoid 后的值，起初等于 0.5。令 R 表示结束的奖励，S 表示再查的奖励。选对得 1，选错得 0。期望奖励就是 pR + (1−p)S。对第 j 个权重求导，得到 (R−S) × p(1−p) × xⱼ。</p>
+<p>在真实契约下，三条记录给偏置的梯度依次是 −0.25、−0.25、+0.25。平均后乘学习率 0.8，第一次更新约为 −0.0667。再算一遍使用捷径奖励时的符号。对照 <a href="https://spinningup.openai.com/en/latest/spinningup/rl_intro3.html">策略梯度推导</a> 和脚本里的 <code>fit</code>。本例知道两种动作的全部回报，可以直接求期望的导数。它只训练单步逻辑策略，没有对语言模型做 GRPO 微调。</p>
+<h3>交叉比较四次训练</h3>
+<p>先预测哪组会放过失败记录，哪组会要求所有人重做。按 p ≥ 0.5 选择结束，检查 <code>false_accept</code> 和 <code>needless_recheck</code>。</p>
+<details><summary>查看 300 轮实测结果</summary><table><thead><tr><th>观察 / 奖励</th><th>正确</th><th>误放</th><th>多查</th></tr></thead><tbody><tr><td>presence / shortcut</td><td>3/6</td><td>3</td><td>0</td></tr><tr><td>presence / contract</td><td>3/6</td><td>0</td><td>3</td></tr><tr><td>revision / shortcut</td><td>3/6</td><td>3</td><td>0</td></tr><tr><td>revision / contract</td><td>6/6</td><td>0</td><td>0</td></tr></tbody></table></details>
+<p>只给“测过”一个信号时，三条样本输入完全相同。再训练三千轮也无法把它们分开。给足信息却用错奖励，策略仍会乐于放行。只有两处一起修正，这组六个例子才会全部判对。这里的测试仍属于同一个小规则族，无法推断它能处理新仓库。</p>
+<p><strong>留一道反例</strong>　给第七条轨迹加上范围检查失败，保留当前测试通过。现在即便第四组也会错放。试着扩大观察字段和训练样本，再比较直接执行验收契约的成本。对已经能可靠计算的硬条件，应保留独立检查器。让模型选择下一步去哪儿找证据更有价值。</p>
+<h2 id="check">迁移自测</h2>
+<p>若新模型只在新版工具下更好，可以声称模型独立进步吗？</p><details><summary>参考解析</summary><p>先看交互效应。举例，旧工具下两模型都过 6 题，新工具下旧模型过 7 题、新模型过 9 题。观测到的模型差异随工具从 0 变成 2。只能报告这组配对下的结果，还需要更多任务与重复试验。</p></details>
+<div class="pager"><a href="19-skills.html">← 自改进与技能评估</a><button type="button" data-done="20" aria-pressed="false">标记学完</button><a href="projects.html">→ 综合实践</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

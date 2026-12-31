@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>让程序决定下一步跑什么 · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header>
+<main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a aria-current="page" data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside>
+<article>
+<div class="kicker">第 10 章　/　编排与服务　·　Dynamic workflow</div>
+<h1>让程序决定下一步跑什么</h1><div class="lead"><p>要处理一百份材料，执行顺序由谁记住？如果每一份结果都回灌主对话，仅仅回答“还有哪些没做”就要再读一遍长历史。</p></div>
+<p class="goal"><strong>本章学会</strong>　把依赖关系排成能执行的顺序，提前拦住循环等待。</p>
+<nav class="jump" aria-label="章内导航"><a href="#observe">例题</a><a href="#concept">原理</a><a href="#lab">实验</a><a href="#source">源码</a><a href="#build">编程</a><a href="#check">自测</a></nav>
+<h2 id="observe">两个人可以同时动手，第三个人必须等</h2>
+<p>给一篇文章配图，甲读取原稿，乙检查素材清单，丙要拿到两份结果才能合并。把这三件工作写成 <code>read</code>、<code>check</code> 和 <code>merge</code>。在每件工作旁边，只列出它要等的人。</p>
+<p>最初 read 和 check 都不等人，先圈出它们。把它们从剩余列表划掉，merge 也就不再等待。这样一层层剥离的办法叫<strong>拓扑排序</strong>。每一层里就绪的工作才有可能并行。</p>
+<p>现在改一条约定，甲还要等丙的合并结果。先划去乙，甲和丙却谁也不肯先动。若等到这时才发现错误，乙已经浪费了一次实际调用。先把整张图排一遍可以避免它。</p>
+
+
+<div class="quiz" data-answer="2" data-hint="两个人可以同时动手，第三个人必须等">
+<div class="kicker">轮到你判断</div><p>出现这条环时，课堂程序会先运行独立的 check 吗？</p>
+<div class="choices" role="group" aria-label="选择一个答案"><button type="button" aria-pressed="false">A　会，能做多少做多少</button><button type="button" aria-pressed="false">B　不会，先校验完整方案</button><button type="button" aria-pressed="false">C　取决于网速</button></div>
+<p role="status"></p>
+<details><summary>查看解析</summary><p><b>选 B。</b>校验阶段只在纸面划掉节点。图里还剩任务却找不出就绪项，就抛出 cycle，整个执行阶段都不会启动。</p></details></div>
+<div id="concept"><h3>调度前先证明能排出顺序</h3>
+<p>read 与 check 在本例是两项独立读取，merge 需要两份结果。每轮挑出所有依赖已满足的节点，将它们从未处理集合移除。如果还有节点，却找不到一个就绪项，图里有环。先把层次全部算完，再允许工具执行，避免前半张图已经写入、后半张才发现无解。</p>
+<p>同层用 TaskGroup 管理寿命，信号量限制并行度。分层执行便于解释，代价是快分支有时被慢分支拖住。生产调度器可在每个父节点结束时递减后继的未完成计数。限制并发只控制同一时刻的占用，总调用数和单次成本还需独立上限。</p></div>
+<h3>回到实际系统</h3>
+<p>Claude Code 动态工作流文档把循环、分支和中间结果放在可重跑的脚本里。对比两种安排，先让模型逐个选下一个文件，再把同一个遍历规则交给程序。观察哪些决策依赖语义，哪些只需要一个列表和条件。</p>
+<p>课堂只接收声明式依赖表。脚本具有执行能力，不能把任意生成文本直接当可信工具运行。这里的节点都从预注册函数表取出。</p>
+<p class="ref"><a href="https://code.claude.com/docs/en/workflows">对照资料 ↗</a>　Dynamic workflow　·　2026-12-31 核读</p>
+<h2 id="lab">对照实验</h2>
+<p><strong>向工作流插入一条回边。</strong> 先猜哪一项会变化，再展开下面的记录。网页里可以直接读结果。</p>
+<details><summary>查看两组输入与本地复现命令</summary><p>这是 <code>scenario</code> 函数里本章的分支。A 令 <code>b=False</code>，B 令 <code>b=True</code>。数据库与工作目录按次隔离。</p><div class="codeblock"><pre><span></span><span class="n">graph</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;read&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;merge&quot;</span><span class="p">]</span> <span class="k">if</span> <span class="n">b</span> <span class="k">else</span> <span class="p">[],</span> <span class="s2">&quot;check&quot;</span><span class="p">:</span> <span class="p">[],</span> <span class="s2">&quot;merge&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;read&quot;</span><span class="p">,</span> <span class="s2">&quot;check&quot;</span><span class="p">]}</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">workflow</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">unit</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">}))</span>
+<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+</pre></div>
+
+<pre class="cmd">python3 mini201.py 10
+python3 mini201.py 10 --change</pre></details>
+<details class="comparison"><summary>查看两次运行的实际输出和解析</summary>
+<div class="runs"><div><b>A　原条件</b><pre class="output">[
+  [
+    [
+      &quot;check&quot;,
+      &quot;read&quot;
+    ],
+    [
+      &quot;merge&quot;
+    ]
+  ],
+  {
+    &quot;check&quot;: 1,
+    &quot;read&quot;: 1,
+    &quot;merge&quot;: 3
+  }
+]</pre></div><div><b>B　改变条件</b><pre class="output">&quot;cycle&quot;</pre></div></div>
+<p>A 第一层两个叶子各返回 1，merge 得到 1 + 1 + 1 = 3。B 要求 read 等 merge，merge 又等 read，运行前返回 cycle。给 unit 加计数器，验证 B 连独立的 check 也没有启动。</p><small>以上记录由构建时运行本地 Python 示例生成。网页不会在设备上执行 Python。</small></details>
+<p class="note">只学原理可以先<a href="#check">做迁移自测</a>。准备读代码时，从下面的函数入口开始。第一次运行请看<a href="start.html">入门课</a>。</p>
+<h2 id="source">沿着源码读</h2>
+<div class="source"><a href="https://github.com/python/cpython/blob/b3fb63549b87092e795c4d514a0a3faf1cc60808/Lib/asyncio/taskgroups.py#L264-L286">python/cpython <span>↗</span></a><small>b3fb63549　·　L264–286</small><code>Lib/asyncio/taskgroups.py</code></div>
+<p>在 <code>TaskGroup._abort</code> 观察它对未完成任务调用 cancel，再读 <code>_on_task_done</code> 如何处理取消和异常。协作式取消需要子任务让出执行权，无法回滚已经存在的外部效果。</p>
+<h2 id="build">动手实现</h2>
+<p>在<a href="index.html#install">练习包</a>的 <code>student201.py</code> 搜索 <code># LAB 10</code>。先读测试，补齐 <code>workflow</code>。第一次运行会看到 <code>NotImplementedError</code>，补完后再跑同一条命令，直到测试显示 <code>OK</code>。</p>
+<pre class="cmd">python3 practice.py 10</pre>
+<details><summary>先读本章测试 · test_10</summary>
+<p>练习模式中，<code>m</code> 指向你的 <code>student201.py</code>。每次测试都分配独立的临时目录和数据库。</p><div class="codeblock"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">test_10</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="n">calls</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">():</span>
+        <span class="n">calls</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;ran&quot;</span><span class="p">)</span>
+    <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">assertRaises</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+        <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">workflow</span><span class="p">({</span><span class="s2">&quot;x&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&quot;x&quot;</span><span class="p">],</span> <span class="s2">&quot;y&quot;</span><span class="p">:</span> <span class="p">[]},</span> <span class="p">{</span><span class="s2">&quot;x&quot;</span><span class="p">:</span> <span class="n">run</span><span class="p">,</span> <span class="s2">&quot;y&quot;</span><span class="p">:</span> <span class="n">run</span><span class="p">}))</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertFalse</span><span class="p">(</span><span class="n">calls</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">assertEqual</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="mi">10</span><span class="p">)[</span><span class="mi">1</span><span class="p">][</span><span class="s2">&quot;merge&quot;</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span>
+</pre></div>
+</details>
+<details><summary>卡住时看一条提示</summary><p>分两遍写。第一遍用集合保存还没排过的节点，检查未知依赖与环。第二遍按层创建 TaskGroup，用信号量限制并发并传入父节点的结果。</p></details>
+<details><summary>核对参考实现 · workflow,unit</summary><div class="codeblock"><pre><span></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">workflow</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">tools</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">2</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">graph</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">16</span> <span class="ow">or</span> <span class="n">width</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;size&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">set</span><span class="p">(</span><span class="n">graph</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tools</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">ds</span><span class="p">)</span> <span class="o">-</span> <span class="n">graph</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="k">for</span> <span class="n">ds</span> <span class="ow">in</span> <span class="n">graph</span><span class="o">.</span><span class="n">values</span><span class="p">()):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;unknown dependency or tool&quot;</span><span class="p">)</span>
+    <span class="n">todo</span><span class="p">,</span> <span class="n">layers</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">graph</span><span class="p">),</span> <span class="p">[]</span>
+    <span class="k">while</span> <span class="n">todo</span><span class="p">:</span>
+        <span class="n">layer</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">todo</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">todo</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="n">graph</span><span class="p">[</span><span class="n">k</span><span class="p">]))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">layer</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;cycle&quot;</span><span class="p">)</span>
+        <span class="n">layers</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span>
+        <span class="n">todo</span><span class="o">.</span><span class="n">difference_update</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span>
+    <span class="n">fence</span><span class="p">,</span> <span class="n">done</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Semaphore</span><span class="p">(</span><span class="n">width</span><span class="p">),</span> <span class="p">{}</span>
+
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">k</span><span class="p">):</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">fence</span><span class="p">:</span>
+            <span class="k">return</span> <span class="k">await</span> <span class="n">tools</span><span class="p">[</span><span class="n">k</span><span class="p">](</span><span class="o">*</span><span class="p">(</span><span class="n">done</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">[</span><span class="n">k</span><span class="p">]))</span>
+
+    <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="n">layers</span><span class="p">:</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">TaskGroup</span><span class="p">()</span> <span class="k">as</span> <span class="n">group</span><span class="p">:</span>
+            <span class="n">tasks</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">group</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="n">k</span><span class="p">))</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">layer</span><span class="p">}</span>
+        <span class="n">done</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">k</span><span class="p">:</span> <span class="n">t</span><span class="o">.</span><span class="n">result</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tasks</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+    <span class="k">return</span> <span class="n">layers</span><span class="p">,</span> <span class="n">done</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">unit</span><span class="p">(</span><span class="o">*</span><span class="n">parents</span><span class="p">):</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">1</span> <span class="o">+</span> <span class="nb">sum</span><span class="p">(</span><span class="n">parents</span><span class="p">)</span>
+</pre></div>
+</details>
+
+<h2 id="check">迁移自测</h2>
+<p>把 width 从 2 改成 1，能消除环吗？</p><details><summary>参考解析</summary><p>不能。并发宽度只改变就绪工作的执行速度，依赖关系不会改变。先改图，再测关键路径和成本。</p></details>
+<div class="pager"><a href="09-embodied.html">← Embodied agent</a><button type="button" data-done="10" aria-pressed="false">标记学完</button><a href="11-a2a.html">→ Agent-to-Agent</a></div>
+</article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>

@@ -70,3 +70,7 @@ cp labs/.env.example labs/.env
 - 虚拟环境由你首次运行时创建于仓库的 `ai-course/.venv`，依赖清单见 `labs/requirements.txt`；
 - 出现 `ModuleNotFoundError` 时，先确认使用了本页所示的虚拟环境 Python，再用同一个 Python 执行 `-m pip install -r labs/requirements.txt`；这类错误也可能来自依赖尚未成功安装；
 - lab05–07 自动选择 MPS（可用时）或 CPU，当前代码不会自动选择 CUDA。默认训练耗时取决于硬件；lab06 可在源码调用处减小 `train_minigpt` 的 `steps`、`d` 与 `n_layer`（`d` 须能被 4 整除）；lab07 可减小 `STEPS`。它们没有对应的命令行参数，短运行只检查流程，不能据此判断生成质量或缩放规律。
+
+## 不需要 Python 的四个模型实验
+
+[换一个编号的位置](21-hybrid-attention.html) · [核对一串草稿](22-speculative.html) · [保留每次舍入的零头](23-optimizer-memory.html) · [重排五个缓存块](24-kv-offload.html)。在学习模式下调整控件，速查模式保留公式和解析。

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把五个系统跑起来 · Agent 201</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch{}</script>
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="../../course-shared/eclipse.css" id="eclipse-style">
+</head><body id="top">
+<header><div class="bar"><a class="brand" href="../../index.html"><svg width="25" height="25" fill="none" viewBox="0 0 28 28" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4v18l11 3 11-3V4L14 7 3 4Zm11 3v18M7 9l3 1M7 13l3 1m8-4 3-1m-3 5 3-1"/></svg>课程库</a>
+<a class="series" href="index.html">Agent 201</a>
+<nav aria-label="主导航"><a class="wide" href="start.html">入门</a><a href="index.html#chapters">目录</a><a href="projects.html">项目</a><a class="wide" href="index.html#install">实验包</a></nav>
+<button id="theme-toggle" type="button" aria-label="切换主题">昼夜</button></div></header><main class="reader"><aside><details class="directory" open><summary>全部章节 <small data-count></small></summary><a class="first" href="start.html">入门 · 亲自验收一次</a><h3>自主执行</h3><a  data-number="1" href="01-goals.html">01　Goal</a><a  data-number="2" href="02-effort.html">02　Thinking effort</a><a  data-number="3" href="03-persistent.html">03　Persistent agent</a><a  data-number="4" href="04-bot.html">04　Bot 与事件</a><a  data-number="5" href="05-durable.html">05　Durable execution</a><h3>实时与多模态</h3><a  data-number="6" href="06-computer.html">06　Computer use</a><a  data-number="7" href="07-skydive.html">07　Skydive 与实时接管</a><a  data-number="8" href="08-realtime.html">08　Realtime agent</a><a  data-number="9" href="09-embodied.html">09　Embodied agent</a><h3>编排与服务</h3><a  data-number="10" href="10-workflow.html">10　Dynamic workflow</a><a  data-number="11" href="11-a2a.html">11　Agent-to-Agent</a><a  data-number="12" href="12-workers.html">12　分布式执行器</a><a  data-number="13" href="13-gateway.html">13　Agent gateway</a><a  data-number="14" href="14-service.html">14　App Server 与 SDK</a><h3>评测与学习</h3><a  data-number="15" href="15-context.html">15　Context engineering</a><a  data-number="16" href="16-memory.html">16　自适应记忆</a><a  data-number="17" href="17-cost.html">17　Harness 优化</a><a  data-number="18" href="18-faults.html">18　可靠性与故障注入</a><a  data-number="19" href="19-skills.html">19　自改进与技能评估</a><a  data-number="20" href="20-training.html">20　模型与 Harness 协同</a><h3>综合实践</h3><a href="projects.html">五项工作流</a></details></aside><article><div class="kicker">综合实践　/　2026.12.31</div><h1>把五个系统跑起来</h1><p>从<a href="agent201-lab.zip">练习包</a>开始。解压后在同一文件夹运行命令，使用 Python 3.11 或更新版本。五个项目各有可运行的基线和一项由你完成的扩展。用单独的测试展示修改前后的不同结果。</p>
+<h3>换成自己的实现</h3>
+<p>每个项目先跑参考版，再把下表中的练习补齐。表内的命令直接调用 <code>student201.py</code> 中的代码，遇到缺项会报出对应 LAB。项目可以分开完成。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>先做这些章</th>
+<th>用自己的代码运行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mini Codex</td>
+<td>01、02、03、05</td>
+<td><code>python3 workshop.py --student --pause</code></td>
+</tr>
+<tr>
+<td>AIGC 工作站</td>
+<td>01、12</td>
+<td><code>python3 student201.py studio</code></td>
+</tr>
+<tr>
+<td>Dancing Room</td>
+<td>07、09</td>
+<td><code>python3 student201.py dance</code></td>
+</tr>
+<tr>
+<td>教学助手</td>
+<td>16</td>
+<td><code>python3 student201.py tutor</code></td>
+</tr>
+<tr>
+<td>个人 Bot</td>
+<td>04、05、13</td>
+<td><code>python3 student201.py bot</code></td>
+</tr>
+</tbody>
+</table>
+<h2>01　Mini Codex 2.0 · 从补丁到可信回执</h2>
+<p>先读 <a href="../../agent-lab/site/course/downloads/mini_codex.py">101 的 run_agent</a>。在纸上连出 Provider、WorkspaceTools、AgentState 与 Transcript。在 <a href="files/workshop.py">workshop.py</a> 里找它们的新位置。planner 只选择动作，run 限定能改哪个文件，checkpoint 持久化状态，deliver 保存最终报告。</p>
+<pre><code>python3 workshop.py --pause
+</code></pre>
+<p>运行器创建一个临时 Python 文件，它把输入加 1，验收要求加 2。程序实际写入修复后退出，打印带临时目录的恢复命令。在另一个终端切回练习包目录，照抄命令。历史应依次出现 patch、test、scope，余额 2。再次恢复只返回原报告。它通过解析限定格式的源码核对样例，不会执行未知代码。</p>
+<p>再用新目录重做，在两轮之间手动改动 exercise.py。必须得到 conflict，文件保留你的改动。这个实验假设单个写入者，文件写入与 SQLite 没有跨资源事务。若恰在二者之间崩溃，会停在冲突检查，需要人工核对后恢复。用完可以移除程序创建的专用临时目录。</p>
+<h3>另一种故障，交付完成但发送端不知道</h3>
+<pre><code>python3 mini201.py resume --db trial.db --drop-ack
+python3 mini201.py resume --db trial.db
+python3 mini201.py resume --db trial.db
+</code></pre>
+<p>请用新文件名。第一轮只得到 unknown，第二轮回执 replayed、状态 verified，第三轮不再扣预算。下方是同一逻辑的一次临时库演示。这里计的是被接收端接受的逻辑作业，真实模型按尝试计费时要另记重试成本。</p>
+<details><summary>查看参考输出</summary><pre class="output">{
+  &quot;budget&quot;: 0,
+  &quot;evidence&quot;: [
+    [
+      &quot;check&quot;,
+      1,
+      true
+    ],
+    [
+      &quot;draft&quot;,
+      1,
+      true
+    ]
+  ],
+  &quot;operation&quot;: &quot;course/1&quot;,
+  &quot;plan&quot;: [
+    &quot;check&quot;,
+    &quot;draft&quot;
+  ],
+  &quot;revision&quot;: 1,
+  &quot;status&quot;: &quot;verified&quot;,
+  &quot;receipt&quot;: &quot;replayed&quot;,
+  &quot;missing&quot;: []
+}</pre></details>
+<p><strong>扩展与验收</strong>　让 planner 先故意选一次失败的测试，修改后只承认新版本。提交两条轨迹，证明当前补丁通过时可以结束，旧证据单独存在时不能结束。</p>
+<h2>02　AIGC 工作站 · 两个 GPU 只发布一份结果</h2>
+<p>运行 <code>python3 mini201.py studio</code>。给两台虚拟工作者分配租约，第一台丢失资格后才回传 9 帧。第二台交来 12 帧、640 × 480 的清单。看第 12 章的 Lease.finish 决定谁能发布，再看第 1 章的 verdict 对谁验收。</p>
+<details><summary>查看参考输出</summary><pre class="output">{
+  &quot;late_accepted&quot;: false,
+  &quot;manifest&quot;: {
+    &quot;frames&quot;: 12,
+    &quot;size&quot;: [
+      640,
+      480
+    ]
+  },
+  &quot;gate&quot;: [
+    &quot;verified&quot;,
+    []
+  ]
+}</pre></details>
+<p><strong>扩展与验收</strong>　把模型版本、素材 ID 和目标帧率加入清单。用完全相同的尺寸和帧数、不同的输入素材构造一个反例。让旧素材版本被拒绝。真实 <a href="../../comfyUI-course/site/22-minimax-h3.html">ComfyUI 工作流</a> 还需实查媒体内容、授权和音画同步。清单合格不能代替视觉验收。</p>
+<h2>03　Dancing Room · 人与动作队列</h2>
+<p>运行 <code>python3 mini201.py dance</code>。先在纸上画三个时刻，写出观测位置、建议位移和所有者。第二拍在人接管之前算好了位移，却要等接管之后才提交。比较建议路径与真正生效的动作。</p>
+<details><summary>查看参考输出</summary><pre class="output">{
+  &quot;accepted_steps&quot;: [
+    2
+  ],
+  &quot;position&quot;: 2,
+  &quot;owner&quot;: &quot;human&quot;
+}</pre></details>
+<p><strong>扩展与验收</strong>　让第 3 帧重新读取实际位置，再加入归还控制权的事件。用日志验证接管期间没有动作通过，归还后第一步只能来自新帧。这里模拟一维动作，不发送 OSC，不访问真实房间。对照第 9 章区分姿态帧和必须送达的停止事件。</p>
+<h2>04　教学助手 · 偏好只有在有效期内才成立</h2>
+<p>运行 <code>python3 mini201.py tutor</code>。学生主动修改了推荐主题，新偏好比旧偏好更早到期。时刻 9 应当回到询问状态。强行恢复旧主题会让纠正失去意义。</p>
+<details><summary>查看参考输出</summary><pre class="output">{
+  &quot;7&quot;: &quot;goals&quot;,
+  &quot;9&quot;: &quot;ask&quot;,
+  &quot;13&quot;: &quot;ask&quot;
+}</pre></details>
+<p><strong>扩展与验收</strong>　增加同名课程的第二个学生和一条撤销。证明甲的撤销不影响乙，撤销后的旧同步也无法恢复甲的偏好。只用合成记录。在测试里明确自己实现的是读取屏蔽还是数据删除。</p>
+<h2>05　个人 Bot · 同一份日报不重复入账</h2>
+<p>运行 <code>python3 mini201.py bot</code>。两个时隙收到三次投递，项目只有一次起草配额。核对 inbox 与回执，将重复、拒绝和成功分别计数。这里故意只落本地记录，任何人都收不到消息。</p>
+<details><summary>查看参考输出</summary><pre class="output">[
+  [
+    &quot;queued&quot;,
+    &quot;duplicate&quot;,
+    &quot;queued&quot;
+  ],
+  [
+    &quot;created&quot;,
+    &quot;quota&quot;
+  ]
+]</pre></details>
+<p><strong>扩展与验收</strong>　让 Bot 在扣减后、起草前崩溃。把配额预占和待办放进同一事务，恢复时重用原操作键。断言一次消费、一份草稿，退订后没有新的待办。若另接远端发送服务，还需重新处理该端的防重与对账。</p>
+<h2>交作业时保留什么</h2>
+<p>一份最小失败输入，一段修改前后的事件记录，一条能自动发现旧错误的断言。最后写下仍然可能失败的条件。只交一张正常运行的截图，无法证明恢复或接管机制有效。</p><p class="actions"><a href="index.html#chapters">← 回课程目录</a><a download href="agent201-lab.zip">下载练习包 ↓</a></p></article></main><footer><a href="../../agent-lab/site/course/index.html">基础课 · SWE Agent</a><a href="#top">回到页首 ↑</a></footer>
+<script src="../../course-shared/eclipse.js"></script><script src="assets/reader.js"></script></body></html>
